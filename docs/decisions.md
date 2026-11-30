@@ -66,6 +66,19 @@ The technical choices behind the app, each with its reason. What the app should 
   healthy voices as strained). Calibrated on healthy FLEURS speech: up to its 95th percentile is
   ease 100, PVQD voices rated 50+ have a median ease of 50. Healthy voices below 80: women 2.4 %,
   men 0.4 %. It may only ship while that check passes.
+- **Voice Quality is ridge regression on voice measures** (`train_quality.py`: HNR, CPPS, jitter,
+  shimmer, pitch spread, voiced share, loudness spread) against PVQD CAPE-V overall severity (r 0.78
+  cross-validated), **each measure read against healthy voices of the same material**: PVQD's voices
+  rated under 10 in training, healthy FLEURS speech in the app. Standardized on PVQD as a whole, as
+  in 1.0.0, CAPE-V's almost all-voiced clinic sentences made everyday healthy speech read rougher
+  than most clinic voices, and 34 % of healthy women and 46 % of healthy men in languages calibration
+  never saw were told to rest. Calibrated like Ease: up to the healthy 95th percentile is severity 0,
+  PVQD voices rated 50+ have a median of 50. Healthy voices reaching the rest line: 0 % of women and
+  men in six held-out languages, 0.04 % and 1.6 % in the fifteen calibration languages. The price is
+  fewer catches: 43 % of PVQD voices rated 35+ and 54 % rated 50+ reach the line (specificity 0.99;
+  AUC 0.97 against held-out healthy speech). It may only ship while healthy women and men each reach
+  the line at most 2 % of the time in both language sets. Voice Quality estimates aren't stored, so
+  a new model doesn't change `modelVersion`.
 - **The shared package `EuphonaKit` holds everything that isn't screens:** the engine, recording,
   settings, history and statistics. It is tested with `swift test`, with no simulator needed.
 
