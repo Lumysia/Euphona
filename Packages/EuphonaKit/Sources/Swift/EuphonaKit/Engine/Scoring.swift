@@ -48,7 +48,7 @@ public enum Scoring {
 
     /// `timbre` is the model's feminine timbre score.
     public static func score(profile: ScoreProfile, timbre: Double, flow: Double, ease: Double, f0Hz: Double?) -> ScoreBreakdown {
-        let alignedTimbre = min(max(alignedTimbre(timbre, profile: profile), 0), 100)
+        let alignedTimbre = min(max(Self.alignedTimbre(timbre, profile: profile), 0), 100)
         let pitch = f0Hz.flatMap { $0.isFinite && $0 > 0 ? pitchProgress($0, goal: profile) : nil }
         // Without a pitch, timbre alone carries the voice part.
         let voice = pitch.map { timbreWeight * alignedTimbre + pitchWeight * $0 } ?? alignedTimbre
