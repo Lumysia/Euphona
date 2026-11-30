@@ -35,7 +35,7 @@ struct ReportAnalysis: Identifiable {
         seconds = record.inputSeconds
         profile = record.scoreProfile
         score = record.finalScore
-        timbre = record.scoreProfile == .feminization ? record.timbreScore : 100 - record.timbreScore
+        timbre = record.alignedTimbreScore
         flow = record.flowScore
         ease = record.easeScore
         pitchHz = record.speakingF0Hz

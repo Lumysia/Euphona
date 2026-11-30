@@ -68,7 +68,7 @@ struct ScoreRulesView: View {
         #endif
     }
 
-    private var previousTimbre: Double? { previous.map { masculine ? 100 - $0.timbreScore : $0.timbreScore } }
+    private var previousTimbre: Double? { previous.map { Scoring.alignedTimbre($0.timbreScore, profile: result.scoreProfile) } }
 
     /// Points working on a component could still add.
     private func gain(_ metric: ScoreMetric) -> Double {

@@ -40,9 +40,15 @@ public enum Scoring {
         return fluencyFloor + (1 - fluencyFloor) * x * x * (3 - 2 * x)
     }
 
+    /// The model's feminine timbre score turned toward `profile`'s goal: as is when feminizing,
+    /// mirrored when masculinizing.
+    public static func alignedTimbre(_ timbre: Double, profile: ScoreProfile) -> Double {
+        profile == .feminization ? timbre : 100 - timbre
+    }
+
     /// `timbre` is the model's feminine timbre score.
     public static func score(profile: ScoreProfile, timbre: Double, flow: Double, ease: Double, f0Hz: Double?) -> ScoreBreakdown {
-        let alignedTimbre = min(max(profile == .feminization ? timbre : 100 - timbre, 0), 100)
+        let alignedTimbre = min(max(alignedTimbre(timbre, profile: profile), 0), 100)
         let pitch = f0Hz.flatMap { $0.isFinite && $0 > 0 ? pitchProgress($0, goal: profile) : nil }
         // Without a pitch, timbre alone carries the voice part.
         let voice = pitch.map { timbreWeight * alignedTimbre + pitchWeight * $0 } ?? alignedTimbre

@@ -46,6 +46,8 @@ public final class AnalysisRecord {
     }
 
     public var scoreProfile: ScoreProfile { ScoreProfile(rawValue: scoreProfileRaw) ?? .feminization }
+    /// The timbre score toward this analysis's goal, the way its overall score counts it.
+    public var alignedTimbreScore: Double { Scoring.alignedTimbre(timbreScore, profile: scoreProfile) }
 
     public var result: EuphonaResult? { resultJSON.flatMap { try? EuphonaResult(json: $0) } }
 }

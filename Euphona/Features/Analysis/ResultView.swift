@@ -169,9 +169,8 @@ struct MetricsCard: View {
     var focus: ScoreMetric?
 
     var body: some View {
-        let masculine = result.scoreProfile == .masculinization
-        let standard = masculine ? 100 - result.timbre.score : result.timbre.score
-        let previousStandard = previous.map { masculine ? 100 - $0.timbreScore : $0.timbreScore }
+        let standard = Scoring.alignedTimbre(result.timbre.score, profile: result.scoreProfile)
+        let previousStandard = previous.map { Scoring.alignedTimbre($0.timbreScore, profile: result.scoreProfile) }
         VStack(alignment: .leading, spacing: 18) {
             row(.timbre, value: standard.formatted(decimals: 1), progress: standard, delta: previousStandard.map { standard - $0 })
             if let hz = result.f0.speakingHz {

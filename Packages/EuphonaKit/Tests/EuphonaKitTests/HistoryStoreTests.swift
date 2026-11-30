@@ -55,6 +55,16 @@ struct HistoryStoreTests {
         #expect(try store.previousAnalysis(before: third.date, profile: .masculinization)?.timbreScore == 55)
     }
 
+    @Test func timbreIsReadTowardTheAnalysisGoal() throws {
+        for (profile, aligned) in [(ScoreProfile.feminization, 30.0), (.masculinization, 70)] {
+            var result = try Self.result(final: 30)
+            result.scoreProfile = profile
+            let record = try store.addAnalysis(result, audio: nil, audioFormat: nil)
+            #expect(record.alignedTimbreScore == aligned)
+            #expect(record.result?.composite.timbre == aligned)
+        }
+    }
+
     @Test func rescoringFollowsTheRules() throws {
         let record = try store.addAnalysis(try Self.result(final: 50), audio: nil, audioFormat: nil)
         record.finalScore = 1

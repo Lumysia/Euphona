@@ -137,7 +137,7 @@ extension LanguageCoach.Snapshot {
         skills.append("Today's focus: \(plan.focus.rawValue), level \(plan.focusLevel)\(plan.requests.rest ? ", resting today" : "")")
         let latest = records.first.map { record in
             "\(record.date.formatted(date: .abbreviated, time: .omitted)): overall \(record.finalScore.formatted(decimals: 0)), "
-                + "timbre \(record.timbreScore.formatted(decimals: 0)), flow \(record.flowScore.formatted(decimals: 0)), ease \(record.easeScore.formatted(decimals: 0)), "
+                + "timbre \(record.alignedTimbreScore.formatted(decimals: 0)), flow \(record.flowScore.formatted(decimals: 0)), ease \(record.easeScore.formatted(decimals: 0)), "
                 + "speaking pitch \(record.speakingF0Hz.map { $0.hertz() } ?? "-")"
         } ?? "No analysis yet."
         let conversation = notes.prefix(8).reversed().map { "\($0.fromLearner ? "Learner" : "Coach"): \($0.text)" }
