@@ -28,6 +28,22 @@
 - Ease is validated on healthy FLEURS speakers and PVQD clinic voices only, not on trans and
   gender-diverse voices or deliberately light, breathy phonation; healthy women still read below 80
   more often than men (2.4 % against 0.4 %). Needs consented recordings from intended users.
+- Voice Quality is checked on healthy FLEURS speech and on PVQD's CAPE-V recordings only, not on
+  dysphonic voices in everyday speech, so how many of those reach the rest line in the app is
+  inferred, not measured; it now flags 43 % of PVQD voices rated 35+. Healthy FLEURS clips are
+  short and some have poor microphones (Brazilian Portuguese men: 11 % reach the line); calibrating
+  on clips that pass `RecordingCheck`, or on longer recordings, could allow a lower line.
+- Voice Quality's ridge weights still trade off collinear measures (shimmer APQ3 +8.5 against
+  APQ5 −6.1, HNR's weight positive); fewer measures or stronger regularization may read more
+  plainly at about the same r.
+- Ease and Voice Quality standardize over all PVQD recordings before the 5-fold split and choose
+  the regularization on the folds they report, so their cross-validated r reads about 0.01–0.02
+  high; a nested split would give the honest number.
+- Ease's healthy calibration takes FLEURS embeddings from the training extractor (one window per
+  second) while PVQD and the app use a 0.1 s stride; raw strain differs by 0.03–0.07 on the test
+  clips, but both should go through one path.
+- `EuphonaResult`'s doc comment puts `f0.windows` on the speech-only timeline; they are on the
+  recording timeline (as `ScoreTimeline` reads them).
 - Flow's syllable counter misses quiet syllables (about 2 % of natural clips measure under 1.5/s)
   and compresses fast speech; a band-filtered detector (Sabu et al. 2021) would sharpen the rate.
 - The result timeline's timbre chip showed "--" on a demo record; check whether timbre windows are
@@ -75,6 +91,3 @@
 - ONNX Runtime, linked into the app binary, calls `statfs`/`fstatfs` (Apple's disk-space category).
   The privacy manifest declares only true reasons (`C617.1` file metadata, `CA92.1` defaults); if
   App Store Connect asks for a disk-space reason at upload, find the ORT code path before choosing one.
-
-- CloudKit: deploy the development schema (history records) to production before the first App
-  Store build.

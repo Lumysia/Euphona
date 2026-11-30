@@ -2,6 +2,13 @@
 
 What changes in each version, for people using the app.
 
+## 1.0.1
+
+- **Voice Quality** no longer suggests rest for healthy voices: it is now calibrated on everyday healthy
+  speech in many languages, so a rest suggestion means more.
+- **Coach:** when your goal is a more masculine voice, the coach now reads your timbre score the right
+  way round.
+
 ## 1.0.0
 
 The first version of Euphona for iPhone, iPad and Mac.

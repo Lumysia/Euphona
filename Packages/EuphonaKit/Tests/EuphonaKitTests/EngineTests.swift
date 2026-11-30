@@ -67,8 +67,11 @@ enum TestAudio {
     }
 
     @Test func voiceQualityMeasuresSpeechAndChecksTheRecording() async throws {
-        let result = try Self.analyzer.get().voiceQuality(try await TestAudio.load("feminine"))
-        #expect((0...100).contains(result.score))
+        let analyzer = try Self.analyzer.get()
+        let result = try analyzer.voiceQuality(try await TestAudio.load("feminine"))
+        // Healthy read speech (FLEURS): no rest suggested for either voice.
+        #expect(!result.suggestsRest)
+        #expect(!(try analyzer.voiceQuality(try await TestAudio.load("masculine"))).suggestsRest)
         // A clean studio clip: no clipping, little noise, but far shorter than the 20 s needed.
         #expect(result.check.issues == [.tooLittleVoice])
         #expect(result.features.f0Median > 150)

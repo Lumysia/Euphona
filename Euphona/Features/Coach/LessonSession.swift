@@ -5,7 +5,7 @@ import EuphonaKit
 extension VoiceBaseline {
     /// The goal-aligned values of one analysis.
     init(_ record: AnalysisRecord, goal: VoiceGoal) {
-        self.init(speakingF0Hz: record.speakingF0Hz, timbre: goal == .feminine ? record.timbreScore : 100 - record.timbreScore,
+        self.init(speakingF0Hz: record.speakingF0Hz, timbre: Scoring.alignedTimbre(record.timbreScore, profile: goal.scoreProfile),
                   flow: record.flowScore, score: record.finalScore)
     }
 
