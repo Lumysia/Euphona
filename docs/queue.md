@@ -64,6 +64,8 @@
 
 - Xcode Previews crash at launch: SwiftData reports "Not a PersistentModel Type - AnalysisRecord" in the
   preview process, so views are checked with `-demo_screen` screenshots instead.
+- The navigation UI test failed once on CI (PR #8): a recent record didn't open its details within
+  5 s, then passed on a rerun with no change. Find what delays the push before raising the timeout.
 - Starting a recording in the simulator can abort inside CoreAudio (an RPC timeout initializing the input
   unit) when the host gives the simulator no input; real devices record normally. Recording therefore has
   no UI test.
