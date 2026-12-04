@@ -9,7 +9,6 @@ struct AboutView: View {
         var id: String { name }
     }
 
-    /// What the analysis engine is built from and trained on.
     private static let modelsAndData = [
         Credit(name: "SpeechBrain ECAPA-TDNN", detail: "Apache-2.0", url: "https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb"),
         Credit(name: "Silero VAD", detail: "MIT", url: "https://github.com/snakers4/silero-vad"),

@@ -4,14 +4,12 @@ import SwiftUI
 
 struct PitchView: View {
     @Environment(\.theme) private var theme
-    /// A lesson's target; on its own the tool shows the voice goal's typical band when that is on.
     var target: PitchTarget?
     @Environment(AppSettings.self) private var settings
     @Environment(VoiceEngine.self) private var engine
     @Environment(\.modelContext) private var modelContext
     @State private var monitor: PitchMonitor
 
-    /// A lesson passes its own monitor to read the try's measurements.
     init(target: PitchTarget? = nil, monitor: PitchMonitor = PitchMonitor()) {
         self.target = target
         _monitor = State(initialValue: monitor)

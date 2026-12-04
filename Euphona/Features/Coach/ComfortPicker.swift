@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// How the voice feels, from 1 (sore) to 5 (fresh), as five large choices.
 struct ComfortPicker: View {
     @Binding var comfort: Int?
 

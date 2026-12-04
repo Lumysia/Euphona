@@ -6,10 +6,8 @@ on:
   push:
     branches: [main]
     paths-ignore: ["**.md", "docs/**", "LICENSE"]
-  # By hand, for a run the path filter can't decide (a push that replaces history).
   workflow_dispatch:
 
-# A newer push to the same branch or pull request cancels the older run.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -66,8 +64,6 @@ jobs:
         with:
           path: build/SourcePackages/artifacts
           key: xcode-artifacts-${{ hashFiles('Packages/EuphonaKit/Package.swift') }}
-      # A cold simulator can take longer to come up than the test runner waits for, so boot it first
-      # while the app builds, and test once it has finished booting.
       - name: Boot the simulator
         run: |
           udid=$(xcrun simctl list devices available -j | jq -r '.devices["com.apple.CoreSimulator.SimRuntime.iOS-27-2"][] | select(.name == "iPhone 17") | .udid')

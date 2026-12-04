@@ -1,30 +1,23 @@
 import EuphonaKit
 import SwiftUI
 
-/// What the coach says after an attempt, and what comes next.
 struct CoachReview: Equatable {
     var message: String
     var adjustment: Adjustment
-    /// Written by a language model rather than the built-in rules.
     var byModel = false
 }
 
-/// Everything a reviewer may look at for one attempt.
 struct ReviewContext: Sendable {
     var exercise: Exercise
     var metrics: AttemptMetrics
     var outcome: Outcome
-    /// This step's attempts so far, this one included.
     var tries: Int
     var goal: VoiceGoal
-    /// The plan rebuilt with this attempt.
     var plan: CoachPlan
 
     var value: Double? { metrics.value(exercise.goal.measure, plannedSeconds: exercise.seconds) }
 }
 
-/// The built-in coach: the plan's rule for what comes next, and a sentence built from the
-/// measurement and the exercise's own tip.
 enum WrittenCoach {
     static func rule(_ context: ReviewContext) -> Adjustment {
         context.plan.adjustment(after: context.outcome, exercise: context.exercise, value: context.value, tries: context.tries)
@@ -52,8 +45,6 @@ enum WrittenCoach {
         return CoachReview(message: message, adjustment: adjustment)
     }
 
-    /// A model may pick its own next step, within what the outcome allows: after a pass only on or
-    /// harder, never harder after a miss, and warm-ups only repeat or move on.
     static func bounded(_ proposed: Adjustment, _ context: ReviewContext) -> Adjustment {
         let rule = rule(context)
         switch proposed {

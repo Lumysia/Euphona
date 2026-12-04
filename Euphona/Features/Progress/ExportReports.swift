@@ -2,26 +2,19 @@ import Charts
 import EuphonaKit
 import SwiftUI
 
-/// The pages an export draws: one analysis on a page, or the list of analyses as a table. Laid out
-/// for an A4 page in light mode with fixed type sizes, so a file looks the same from every device.
 enum ReportLayout {
-    /// A4 in points.
     static let page = CGSize(width: 595, height: 842)
     static let margin: CGFloat = 40
-    /// Table rows that fit under a page's header and above its footer.
     static let rowsPerPage = 24
-    /// Pitch curve points drawn at most; the trace is far denser than a page can show.
     static let tracePoints = 600
 }
 
-/// One analysis as an export reads it.
 struct ReportAnalysis: Identifiable {
     var id: Date { date }
     var date: Date
     var seconds: Double
     var profile: ScoreProfile
     var score: Double
-    /// Goal-aligned, 0...100.
     var timbre: Double
     var flow: Double
     var ease: Double
@@ -29,7 +22,6 @@ struct ReportAnalysis: Identifiable {
     var breakdown: ScoreBreakdown?
     var trace: [PitchTrace.Point]
 
-    /// `detailed` adds the advice and the pitch curve, which decode the stored result.
     init(_ record: AnalysisRecord, detailed: Bool) {
         date = record.date
         seconds = record.inputSeconds
@@ -50,11 +42,9 @@ struct ReportAnalysis: Identifiable {
     var pitchProgress: Double? { pitchHz.map { Scoring.pitchProgress($0, goal: profile) } }
 }
 
-/// A page's frame: title and details, the content, and a footer with the page number.
 struct ReportPage<Content: View>: View {
     var title: LocalizedStringResource
     var details: String
-    /// (page, pages) for a PDF page; nil for an image.
     var number: (Int, Int)?
     @ViewBuilder var content: Content
 
@@ -82,7 +72,6 @@ struct ReportPage<Content: View>: View {
     }
 }
 
-/// One analysis: the score, its parts, what to work on, and the pitch curve.
 struct AnalysisReport: View {
     var analysis: ReportAnalysis
 
@@ -120,7 +109,6 @@ struct AnalysisReport: View {
     }
 }
 
-/// A component's value with a bar in its score color.
 private struct ReportBar: View {
     var title: LocalizedStringResource
     var value: String
@@ -145,7 +133,6 @@ private struct ReportBar: View {
     }
 }
 
-/// The recording's pitch over time, over the goal's typical speaking range.
 private struct PitchCurve: View {
     var trace: [PitchTrace.Point]
     var goal: VoiceGoal
@@ -177,10 +164,8 @@ private struct PitchCurve: View {
     }
 }
 
-/// Analyses as a table, newest first.
 struct HistoryTable: View {
     var analyses: [ReportAnalysis]
-    /// Each number column; the date takes the rest of the line.
     static let numberWidth: CGFloat = 58
 
     var body: some View {

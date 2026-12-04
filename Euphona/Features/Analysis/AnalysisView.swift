@@ -3,10 +3,8 @@ import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The full-screen voice analysis: read, record, analyze, see the result.
 struct AnalysisView: View {
     @Environment(ErrorCenter.self) private var errors
-    /// The Mac window it opens in.
     static let windowID = "analysis"
 
     @Environment(AppSettings.self) private var settings
@@ -17,9 +15,7 @@ struct AnalysisView: View {
     @Query(sort: \CompletedLesson.date) private var lessons: [CompletedLesson]
     @State private var session = RecordSession()
     @State private var importing = false
-    /// Something to talk about instead of the reading passage, for a lesson's free-speaking step.
     private let prompt: String?
-    /// Called once per finished analysis, for a lesson's recorded steps.
     private let onFinish: (AnalysisOutcome) -> Void
 
     init(prompt: String? = nil, onFinish: @escaping (AnalysisOutcome) -> Void = { _ in }) {
@@ -45,7 +41,6 @@ struct AnalysisView: View {
             .animation(.smooth(duration: 0.5), value: stateKey)
             .appRoutes()
             #if os(iOS)
-            // On Mac the window's own close button (⌘W) closes it.
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { dismiss() }
@@ -54,7 +49,6 @@ struct AnalysisView: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
         }
-        // Closing (button or swipe) abandons a recording or analysis in progress.
         .onDisappear { Task { await session.cancel() } }
         .onChange(of: stateKey) {
             if case .finished(let outcome) = session.state { onFinish(outcome) }
@@ -71,9 +65,6 @@ struct AnalysisView: View {
         .errorAlerts(errors)
     }
 
-    /// The stage, passage and button fill the screen. They sit in a scroll view that never scrolls: the
-    /// navigation bar binds to the first scroll view it finds, and when that was the passage, scrolling it
-    /// changed the bar and pushed the whole page up (29 pt on iPhone Duo).
     private var capture: some View {
         GeometryReader { proxy in
             ScrollView {
@@ -119,16 +110,12 @@ struct AnalysisView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// The streak, when this analysis was the day's first practice (not inside a lesson, whose
-    /// end celebrates instead).
     private func extendedStreak(_ outcome: AnalysisOutcome) -> Streak? {
         guard prompt == nil, let id = outcome.recordID, let record = modelContext.model(for: id) as? AnalysisRecord else { return nil }
         let activity = records.map(\.date) + lessons.map(\.date) + [record.date]
         return Streak.extends(at: record.date, activity: activity) ? Streak(activity: activity) : nil
     }
 
-    /// Analyzes an audio or video file instead of the microphone; not inside a lesson, whose steps
-    /// are practice.
     @ToolbarContentBuilder private var importButton: some ToolbarContent {
         if prompt == nil {
             ToolbarItem(placement: .primaryAction) {
@@ -153,9 +140,6 @@ struct AnalysisView: View {
         }
     }
 
-    // MARK: State
-
-    /// Which screen the session shows, for the transition between them.
     private var stateKey: Int {
         switch session.state {
         case .finished: 2
@@ -177,7 +161,6 @@ struct AnalysisView: View {
         }
     }
 
-    /// The orb rests at how the latest analysis read, or in the middle before any analysis.
     private var restingBalance: Double { records.first?.voiceBalance ?? 0.5 }
 
     private func toggle() {
@@ -193,7 +176,6 @@ struct AnalysisView: View {
         await session.start(.init(engine: engine, settings: settings, context: modelContext, errors: errors))
     }
 
-    /// Encoding and saving follow the engine's own progress, which covers the first 95 %.
     static func overall(_ progress: AnalysisProgress?) -> Double {
         guard let progress else { return 0.02 }
         return 0.02 + 0.93 * progress.overallFraction
@@ -215,7 +197,6 @@ struct AnalysisView: View {
     }
 }
 
-/// A soft wash of the orb's colors behind immersive screens.
 struct AmbientBackground: View {
     var balance: Double
     @Environment(\.theme) private var theme

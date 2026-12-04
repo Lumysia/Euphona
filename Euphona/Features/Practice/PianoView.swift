@@ -1,15 +1,11 @@
 import EuphonaKit
 import SwiftUI
 
-/// A GarageBand-style keyboard from C2 to E5, moved an octave at a time. Keys light pink above 165 Hz
-/// and blue below; a ribbon above marks the masculine (F♯2–C♯3) and feminine (F♯3–C♯4) ranges. On Mac
-/// and iPad with a keyboard, Musical Typing plays it (A–' for notes, Z/X for octaves).
 struct PianoView: View {
     @Environment(\.theme) private var theme
     static let keys = Array(36...76)
     static let masculine = 42...49
     static let feminine = 54...61
-    /// Musical Typing: home row = white keys, row above = black keys, from C of the current octave.
     private static let typing: [Character: Int] = [
         "a": 0, "w": 1, "s": 2, "e": 3, "d": 4, "f": 5, "t": 6, "g": 7, "y": 8, "h": 9, "u": 10, "j": 11,
         "k": 12, "o": 13, "l": 14, "p": 15, ";": 16, "'": 17,
@@ -19,7 +15,6 @@ struct PianoView: View {
     @State private var synth = PianoSynth()
     @State private var pressed: Set<Int> = []
     @State private var last: Int?
-    /// The leftmost visible white key, as an index into `whiteKeys`; starts on C3 so 165 Hz is in view.
     @State private var firstWhite = whiteKeys.firstIndex(of: 48)!
     @State private var visibleWhites = 7
     @FocusState private var focused: Bool
@@ -30,7 +25,6 @@ struct PianoView: View {
     var body: some View {
         InstrumentPanel(title: .pianoTitle, reading: reading) {
             GeometryReader { proxy in
-                // Whole keys fill the card: about 44 pt each on iPhone, 56 pt on wider screens.
                 let fit = max(5, Int((proxy.size.width / (proxy.size.width > 600 ? 56 : 44)).rounded()))
                 let keyWidth = proxy.size.width / CGFloat(fit)
                 VStack(alignment: .leading, spacing: 12) {
@@ -43,7 +37,6 @@ struct PianoView: View {
                 .animation(.spring(response: 0.45, dampingFraction: 0.85), value: firstWhite)
                 .onChange(of: fit, initial: true) { visibleWhites = fit; clampScroll() }
             }
-            // A keyboard runs low to high left to right in every language.
             .environment(\.layoutDirection, .leftToRight)
             .clipped()
         } controls: {
@@ -93,7 +86,6 @@ struct PianoView: View {
         synth.noteOff(midi)
     }
 
-    /// Musical Typing starts at the C at or left of the first visible key; Z and X move by octaves.
     private var typingBase: Int { Self.whiteKeys[firstWhite] / 12 * 12 }
 
     private func handle(_ press: KeyPress) -> KeyPress.Result {
@@ -107,7 +99,6 @@ struct PianoView: View {
     }
 }
 
-/// The two training ranges, drawn as capsules aligned to their keys.
 private struct RangeRibbon: View {
     @Environment(\.theme) private var theme
     var keyWidth: CGFloat
@@ -132,7 +123,6 @@ private struct RangeRibbon: View {
     }
 }
 
-/// The keys themselves: soft white keys, glossy black keys, a lit key while held.
 private struct PianoKeyboard: View {
     var keyWidth: CGFloat
     var height: CGFloat
@@ -143,10 +133,8 @@ private struct PianoKeyboard: View {
     static let gap: CGFloat = 2
     private var blackHeight: CGFloat { height * 0.62 }
 
-    /// The note each finger is on, keyed by the key it started on, so a finger slides across keys.
     @State private var fingers: [Int: Int] = [:]
 
-    /// Leading edge of a key; black keys straddle the line between two white keys.
     static func x(of midi: Int, keyWidth: CGFloat) -> CGFloat {
         let whitesBefore = CGFloat(PianoView.keys.filter { $0 < midi && !PianoView.isBlack($0) }.count)
         return PianoView.isBlack(midi) ? whitesBefore * keyWidth - width(of: midi, keyWidth: keyWidth) / 2
@@ -157,7 +145,6 @@ private struct PianoKeyboard: View {
         PianoView.isBlack(midi) ? keyWidth * 0.58 : keyWidth - gap
     }
 
-    /// The key under a point in the keyboard's space; black keys sit on top.
     private func key(at point: CGPoint) -> Int? {
         guard point.y >= 0, point.y <= height else { return nil }
         func contains(_ midi: Int) -> Bool {
@@ -203,7 +190,6 @@ private struct PianoKey: View {
     var midi: Int
     var black: Bool
     var down: Bool
-    /// Where this key's finger is in the keyboard (nil when lifted).
     var track: (Int, CGPoint?) -> Void
     var press: (Int) -> Void
     var release: (Int) -> Void

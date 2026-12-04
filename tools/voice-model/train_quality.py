@@ -1,28 +1,3 @@
-"""Voice Quality: predicts the CAPE-V overall severity listeners gave in the Perceptual Voice Qualities
-Database (PVQD, CC BY 4.0; 296 speakers, 3-4 raters twice each) from voice quality measures,
-calibrated on healthy speech.
-
-- Model: ridge regression on the measures, regularization chosen by 5-fold cross-validation.
-- Each measure is read as its distance from healthy voices saying the same kind of thing. PVQD is
-  clinic recordings of the CAPE-V sentences, which are almost all voiced, while the app records
-  whatever someone reads or says; on that speech the same measures read rougher (lower HNR, more
-  shimmer, fewer voiced frames). So PVQD is standardized by the median and spread of its voices
-  rated below `HEALTHY_RATING` while training, and the exported model by those of healthy FLEURS
-  speakers (15 languages, women and men). Standardized on PVQD as a whole instead, healthy FLEURS
-  speech read more severe than most clinic voices.
-- Calibration, as for Ease: predictions up to the 95th percentile of the healthy FLEURS speakers
-  are severity 0, and the median PVQD voice rated 50+ stays at 50.
-- Accepted only if healthy women and healthy men each reach the rest line at most `HEALTHY_SHARE` of
-  the time, both in the calibration languages and in `HELD_OUT` languages calibration never saw.
-
-PVQD is version 4 of the Mendeley Data archive (sha256 6ca589de…790a70), whose
-"Perceptual Voice Qualities Database (PVQD)" folder goes in `.build/voice-model/data/pvqd`;
-FLEURS clips are fetched as needed:
-
-    curl -L -o pvqd.zip https://data.mendeley.com/public-api/zip/9dz247gnyb/download/4
-    uv run --with openpyxl --with pandas python train_quality.py
-"""
-
 import json
 import re
 from concurrent.futures import ProcessPoolExecutor
@@ -37,19 +12,14 @@ from features import Embedder, load_audio
 
 DATA = EXAMPLES.parent / "pvqd"
 TRAINED = EXAMPLES.parent / "trained"
-# Measures that describe the voice itself, not who is speaking or how loud the microphone is.
 USED = ("hnr_db", "cpps_db", "jitter_local", "jitter_rap", "jitter_ppq5", "shimmer_local", "shimmer_apq3",
         "shimmer_apq5", "f0_cv", "voiced_fraction", "intensity_iqr")
 COLUMNS = [voice_quality.NAMES.index(n) for n in USED]
-# At or above this severity rest is suggested (`EuphonaAnalyzer.severityLine`); CAPE-V's
-# mild-to-moderate boundary.
 SEVERITY_LINE = 35.0
 SEVERE = 50.0
-# PVQD voices rated below this are its healthy reference.
 HEALTHY_RATING = 10.0
 HEALTHY_REFERENCE = 95
 HEALTHY_SHARE = 0.02
-# FLEURS languages kept out of calibration, to check it on speakers and languages it never saw.
 HELD_OUT = ("it_it", "tr_tr", "nl_nl", "id_id", "ta_in", "pl_pl")
 ALPHAS = (0.3, 1, 3, 10, 30, 100)
 WORKERS = 4
@@ -76,7 +46,6 @@ def ratings() -> dict[str, float]:
 
 
 def key(name: str) -> str:
-    """The participant id at the start of a file name or rating row, such as PT023 or SJ30006."""
     match = re.match(r"\s*([A-Za-z]+\d+)", name)
     return match.group(1).upper() if match else name.strip().upper()
 
@@ -91,7 +60,6 @@ def pvqd_measures(pool):
 
 
 def healthy_measures(languages, pool):
-    """Measures of every FLEURS dev clip in `languages`, and whether each speaker is a woman."""
     import fleurs
     values, women = [], []
     for language in languages:
@@ -110,7 +78,6 @@ def healthy_measures(languages, pool):
 
 
 class Health(torch.nn.Module):
-    """Voice measures -> severity 0-100."""
 
     def __init__(self, mean, std, weights, bias, reference, gain):
         super().__init__()
@@ -141,8 +108,6 @@ def main():
     x = values[keep][:, COLUMNS].astype(np.float64)
     y = np.array([severity[key(stems[i])] for i in keep])
 
-    # Robust standardization against healthy voices of the same material; clipped so one odd
-    # measure cannot dominate.
     def reference(v):
         return np.median(v, 0), np.percentile(v, 75, 0) - np.percentile(v, 25, 0) + 1e-9
 
@@ -207,7 +172,6 @@ def main():
 
 
 def auc(positive, negative):
-    """Chance that a voice from `positive` reads more severe than one from `negative`."""
     order = np.argsort(np.r_[positive, negative])
     ranks = np.empty(len(order)); ranks[order] = np.arange(1, len(order) + 1)
     return float((ranks[:len(positive)].sum() - len(positive) * (len(positive) + 1) / 2) / (len(positive) * len(negative)))

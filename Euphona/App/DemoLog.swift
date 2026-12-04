@@ -1,8 +1,6 @@
 #if DEBUG
 import Foundation
 
-/// The tour's log, `Documents/review-log.txt`: each step with its time and every error the recorder
-/// reports, so a take on a device can be followed afterwards (`devicectl device copy from`).
 nonisolated enum DemoLog {
     static let url = URL.documentsDirectory.appending(path: "review-log.txt")
     private static let lock = NSLock()

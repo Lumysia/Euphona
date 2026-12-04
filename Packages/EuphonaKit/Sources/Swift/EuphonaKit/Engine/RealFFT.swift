@@ -1,6 +1,5 @@
 import Accelerate
 
-/// Real FFT with NumPy's scaling: `forward` matches `np.fft.rfft`, `inverse` matches `np.fft.irfft`.
 final class RealFFT: @unchecked Sendable {
     let size: Int
     private let log2n: vDSP_Length
@@ -15,7 +14,6 @@ final class RealFFT: @unchecked Sendable {
 
     deinit { vDSP_destroy_fftsetup(setup) }
 
-    /// Real and imaginary parts of bins 0...size/2 of `x` zero-padded to the FFT size.
     func forward(_ x: ArraySlice<Float>) -> (re: [Float], im: [Float]) {
         var input = [Float](repeating: 0, count: size)
         for (i, v) in x.prefix(size).enumerated() { input[i] = v }
@@ -29,7 +27,6 @@ final class RealFFT: @unchecked Sendable {
                 vDSP_fft_zrip(setup, &split, 1, log2n, FFTDirection(FFT_FORWARD))
             }
         }
-        // vDSP returns twice the DFT and packs the Nyquist bin into im[0].
         var outRe = [Float](repeating: 0, count: size / 2 + 1), outIm = outRe
         outRe[0] = re[0] / 2
         outRe[size / 2] = im[0] / 2
@@ -40,7 +37,6 @@ final class RealFFT: @unchecked Sendable {
         return (outRe, outIm)
     }
 
-    /// `np.fft.irfft` of a spectrum with zero imaginary part (bins 0...size/2).
     func inverse(real spectrum: [Float]) -> [Float] {
         precondition(spectrum.count == size / 2 + 1)
         var re = [Float](repeating: 0, count: size / 2), im = [Float](repeating: 0, count: size / 2)
@@ -57,7 +53,6 @@ final class RealFFT: @unchecked Sendable {
                 }
             }
         }
-        // vDSP's inverse of a true spectrum gives size times the inverse DFT.
         return vDSP.divide(output, Float(size))
     }
 }

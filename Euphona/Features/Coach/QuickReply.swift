@@ -1,25 +1,19 @@
 import EuphonaKit
 import SwiftUI
 
-/// A one-tap message to the coach. It works the same with or without a language model: it stores
-/// what the learner said, the plan change, and the coach's written answer in the conversation. A
-/// reply that can't change today's lesson (harder at the top level) is answered but not stored.
 enum QuickReply: Hashable {
     case tooEasy, tooHard, tired, focus(Skill), backToPlan
 
-    /// The replies offered on the Coach tab and in the conversation.
     static func all(_ requests: PlanRequests) -> [QuickReply] {
         var replies: [QuickReply] = [.tooEasy, .tooHard, .tired]
         if requests != .none { replies.append(.backToPlan) }
         return replies
     }
 
-    /// The replies that make sense during a lesson.
     static func inLesson(_ lesson: Lesson) -> [QuickReply] {
         lesson.isRest ? [] : [.tooEasy, .tooHard, .tired]
     }
 
-    /// The reply that makes `request`: how a suggestion from the coach is confirmed.
     init(_ request: PlanRequest) {
         self = switch request.kind {
         case .harder: .tooEasy
@@ -60,7 +54,6 @@ enum QuickReply: Hashable {
         }
     }
 
-    /// What the coach answers: the change as `changed` has it, or why nothing changed.
     func answer(_ changed: CoachPlan?, from plan: CoachPlan) -> LocalizedStringResource {
         let skill = String(localized: plan.focus.title)
         guard let changed else {
@@ -79,7 +72,6 @@ enum QuickReply: Hashable {
         }
     }
 
-    /// Says it to the coach; returns whether today's plan changed.
     @discardableResult
     func send(store: HistoryStore, plan: CoachPlan) throws -> Bool {
         let changed = plan.isChanged(by: request) ? plan.with(request) : nil
@@ -90,7 +82,6 @@ enum QuickReply: Hashable {
     }
 }
 
-/// The quick replies as a row of glass buttons, with a menu to choose a skill to practise.
 struct QuickReplyBar: View {
     var requests: PlanRequests
     var send: (QuickReply) -> Void
@@ -121,8 +112,6 @@ struct QuickReplyBar: View {
 }
 
 extension LanguageCoach.Snapshot {
-    /// What the language model's tools can read, written plainly. `attempts`, `records` and `notes`
-    /// newest first.
     @MainActor
     init(plan: CoachPlan, attempts: [CoachAttempt], records: [AnalysisRecord], notes: [CoachNote]) {
         let recent = attempts.prefix(12).compactMap { attempt -> String? in

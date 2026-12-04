@@ -1,12 +1,9 @@
 @preconcurrency import AVFAudio
 import Foundation
 
-/// Captures the microphone as 16 kHz mono float PCM, the format the analysis streams take.
 public final class MicrophoneCapture: @unchecked Sendable {
     public static let sampleRate = 16_000
 
-    /// `voice` keeps the system's voice processing for analyses; `measurement` turns it off for pitch,
-    /// spectrum and Voice Quality, which need the unprocessed signal.
     public enum Mode: Sendable { case voice, measurement }
 
     public enum Failure: Error { case permissionDenied, noInput }
@@ -27,7 +24,6 @@ public final class MicrophoneCapture: @unchecked Sendable {
         return await AVAudioApplication.requestRecordPermission()
     }
 
-    /// Starts capturing. `onSamples` runs on the audio thread with each converted chunk.
     public func start(mode: Mode, onSamples: @escaping @Sendable ([Float]) -> Void) throws {
         #if DEBUG
         if let file = Self.demoInput {
@@ -95,8 +91,6 @@ public final class MicrophoneCapture: @unchecked Sendable {
 
 #if DEBUG
 extension MicrophoneCapture {
-    /// A speech file heard in place of the microphone (`-demo_input <file>`), in real time and looped, for
-    /// demo recordings that need neither a live voice nor microphone access.
     public static var demoInput: URL? { DemoFile.url(for: "demo_input") }
 
     private func startDemo(_ file: URL, onSamples: @escaping @Sendable ([Float]) -> Void) {

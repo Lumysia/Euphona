@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Why a recording could not start or finish, shared by every screen that records.
 enum CaptureFailure: Equatable {
     case microphoneDenied, couldNotStart, tooLittleSpeech, analysisFailed, unreadableFile
 
@@ -15,8 +14,6 @@ enum CaptureFailure: Equatable {
     }
 }
 
-/// Opens the place where the user can allow microphone access again: this app's page in Settings
-/// on iPhone and iPad, Privacy & Security ▸ Microphone on Mac.
 struct OpenMicrophoneSettingsButton: View {
     @Environment(\.openURL) private var openURL
 
@@ -33,7 +30,6 @@ struct OpenMicrophoneSettingsButton: View {
     }
 }
 
-/// A failed recording or tool start: what went wrong, and the one action that can fix it.
 struct CaptureFailureView: View {
     var failure: CaptureFailure
     var title: LocalizedStringResource = .analysisFailed

@@ -1,8 +1,6 @@
 import EuphonaKit
 import SwiftUI
 
-/// How the overall score came about: the three components, the one formula with this recording's
-/// numbers in it, and what costs the most points.
 struct ScoreRulesView: View {
     var result: EuphonaResult
     var previousScore: Double?
@@ -70,7 +68,6 @@ struct ScoreRulesView: View {
 
     private var previousTimbre: Double? { previous.map { Scoring.alignedTimbre($0.timbreScore, profile: result.scoreProfile) } }
 
-    /// Points working on a component could still add.
     private func gain(_ metric: ScoreMetric) -> Double {
         breakdown.losses.first { $0.metric == metric }?.points ?? 0
     }
@@ -89,7 +86,6 @@ struct ScoreRulesView: View {
         }
     }
 
-    /// The one formula, the same for both goals except which way pitch counts.
     static func formula(masculine: Bool) -> [String] {
         let low = Scoring.masculinePitchHz.formatted(decimals: 0), high = Scoring.femininePitchHz.formatted(decimals: 0)
         let ratio = "log_2(F₀ ⁄ \(low)) ⁄ log_2(\(high) ⁄ \(low))"
@@ -101,7 +97,6 @@ struct ScoreRulesView: View {
         ]
     }
 
-    /// This recording's numbers in the formula.
     private var worked: [String] {
         let b = breakdown
         let voice = b.pitch.map { "Voice = 0.6 × \(b.timbre.formatted(decimals: 1)) + 0.4 × \($0.formatted(decimals: 1)) = \(b.voice.formatted(decimals: 1))" }
@@ -110,8 +105,6 @@ struct ScoreRulesView: View {
     }
 }
 
-/// One component: its value with a bar, its share in the formula, what it could still add, and the
-/// change since last time.
 private struct ComponentRow: View {
     var title: LocalizedStringResource
     var value: String
@@ -162,13 +155,10 @@ struct FormulaBlock: View {
         .textSelection(.enabled)
     }
 
-    /// `X_r` and `s_F` become real subscripts: a smaller size on a lowered baseline. Unicode subscript
-    /// characters such as ᵣ and ₀ are missing from the italic system font and showed as gaps.
     static func typeset(_ line: String) -> AttributedString {
         let body = Font.system(.callout, design: .serif).italic()
         let small = Font.system(.caption2, design: .serif).italic()
         var result = AttributedString()
-        // F₀'s subscript zero is missing from the italic font too; it becomes F_0, a typeset subscript.
         var rest = Substring(line.replacingOccurrences(of: "₀", with: "_0"))
         while let underscore = rest.firstIndex(of: "_") {
             var plain = AttributedString(String(rest[..<underscore]))

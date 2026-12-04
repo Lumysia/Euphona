@@ -2,8 +2,6 @@ import EuphonaKit
 import SwiftData
 import SwiftUI
 
-/// A month calendar: days with an analysis glow with that day's best orb color, days the app was
-/// opened get a soft dot. Selecting a day lists its analyses.
 struct ActivityView: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -85,7 +83,6 @@ struct ActivityView: View {
         }
     }
 
-    /// The month's days, padded with `nil` to start on the locale's first weekday.
     private var days: [Date?] {
         let range = calendar.range(of: .day, in: .month, for: month)!
         let offset = (calendar.component(.weekday, from: month) - calendar.firstWeekday + 7) % 7
@@ -97,7 +94,6 @@ struct ActivityView: View {
         withAnimation(.snappy) { month = calendar.date(byAdding: .month, value: months, to: month)! }
     }
 
-    /// Analysed days show their orb, so the legend's dot is the orb's pink and blue.
     private func legend(_ title: LocalizedStringResource, style: AnyShapeStyle) -> some View {
         Label { Text(title) } icon: { Circle().fill(style).frame(width: 8, height: 8) }
     }

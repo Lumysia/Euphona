@@ -8,10 +8,6 @@ import ReplayKit
 #endif
 
 #if os(macOS)
-/// Records the app's own windows (nothing else on screen) with ScreenCaptureKit, which needs no screen
-/// recording permission for a process's own content. The main window moves to a fixed frame in the
-/// middle of the screen and every window opened later takes the same frame, so the video is one steady
-/// window-sized picture.
 @MainActor
 final class DemoRecorder: NSObject, SCRecordingOutputDelegate {
     static let fileExtension = "mp4"
@@ -47,7 +43,6 @@ final class DemoRecorder: NSObject, SCRecordingOutputDelegate {
         let displayID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID
         guard let display = content.displays.first(where: { $0.displayID == displayID }) ?? content.displays.first
         else { throw Failure.noDisplay }
-        // The whole app, so windows it opens later are in the picture too.
         let filter = SCContentFilter(display: display, including: content.applications, exceptingWindows: [])
         let config = SCStreamConfiguration()
         config.sourceRect = CGRect(x: frame.minX - screen.frame.minX, y: screen.frame.maxY - frame.maxY,
@@ -66,7 +61,6 @@ final class DemoRecorder: NSObject, SCRecordingOutputDelegate {
         self.stream = stream
     }
 
-    /// Ends the capture and closes the file. Returns whether the file is complete.
     func stop() async -> Bool {
         guard let stream else { return false }
         if let observer { NotificationCenter.default.removeObserver(observer) }
@@ -93,14 +87,10 @@ final class DemoRecorder: NSObject, SCRecordingOutputDelegate {
     }
 }
 #else
-/// Records the app's own screen with ReplayKit's capture, without microphone or camera, into a QuickTime
-/// movie written in one-second fragments: a take cut short (the app left, the process ended) still plays
-/// up to where it stopped. iOS asks before the first capture.
 nonisolated final class DemoRecorder: NSObject, RPScreenRecorderDelegate, @unchecked Sendable {
     static let fileExtension = "mov"
 
     private let url: URL
-    /// Guards everything below: frames arrive on ReplayKit's queue.
     private let lock = NSLock()
     private var writer: AVAssetWriter?
     private var input: AVAssetWriterInput?
@@ -138,7 +128,6 @@ nonisolated final class DemoRecorder: NSObject, RPScreenRecorderDelegate, @unche
         }
     }
 
-    /// Made with the first frame, which gives the picture's size.
     private func openWriter(with buffer: CMSampleBuffer) {
         triedWriter = true
         guard let format = buffer.formatDescription else { return }
@@ -164,7 +153,6 @@ nonisolated final class DemoRecorder: NSObject, RPScreenRecorderDelegate, @unche
         }
     }
 
-    /// Ends the capture and closes the file. Returns whether the file is complete.
     func stop() async -> Bool {
         let stopError: (any Error)? = await withCheckedContinuation { done in
             RPScreenRecorder.shared().stopCapture { done.resume(returning: $0) }

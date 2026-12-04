@@ -1,19 +1,11 @@
 import SwiftUI
 
-/// The signature visual: liquid pink and blue light flowing inside a glass sphere, whose balance shows
-/// how feminine or masculine the voice reads. It flows slowly at rest, brightens and swells with the
-/// voice while listening and swirls faster while analyzing.
 struct VoiceOrb: View {
-    /// Every orb rolls with the same swell. Listening makes it swell with the voice; analyzing rolls faster.
     enum Activity { case resting, listening, thinking }
 
-    /// 0 is fully masculine (blue), 1 fully feminine (pink).
     var balance: Double
-    /// Live loudness 0...1 while listening.
     var energy: Double = 0
     var activity: Activity = .resting
-    /// The glow around the orb. Off inside lists and other clipping containers, which would cut it
-    /// into a visible rectangle; there the page's ambient background carries the color.
     var halo = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -21,21 +13,16 @@ struct VoiceOrb: View {
 
     private static let epoch = Date.now
 
-    /// How far the glow reaches from the center, as a fraction of the diameter.
     static let glowReach: CGFloat = 0.78
 
-    /// The voice colors before they lean toward the theme (`ThemeColors`).
     static let basePink = Color(hex: 0xFF8FB3)
     static let baseDeepPink = Color(hex: 0xE75480)
     static let baseBlue = Color(hex: 0x6F9BFF)
     static let baseDeepBlue = Color(hex: 0x3C5FD8)
 
-    /// The surface redraws per frame only while on screen; a resting orb drifts slowly, so 30 fps is enough.
     var body: some View {
         let still = reduceMotion
         TimelineView(.animation(minimumInterval: activity == .resting ? 1.0 / 30 : nil, paused: still || !visible)) { context in
-            // Seconds since launch: the shader works in 32-bit floats, which cannot resolve small steps
-            // on a reference-date clock.
             let time = still ? 0 : context.date.timeIntervalSince(Self.epoch)
             OrbSurface(balance: balance, energy: energy, time: time * speed)
         }
@@ -56,10 +43,6 @@ struct VoiceOrb: View {
 }
 
 extension View {
-    /// The orb inside a thin, clear Liquid Glass bubble: the glass refracts the glow behind it and
-    /// answers a press. For hero orbs that are also controls (Today, recording);
-    /// small orbs in lists stay plain.
-    /// The orb's glow sits behind the glass, so the bubble refracts it.
     func glassBubble(diameter: CGFloat, balance: Double) -> some View {
         padding(diameter * 0.04)
             .glassEffect(.clear.interactive(), in: .circle)
@@ -67,9 +50,6 @@ extension View {
     }
 }
 
-/// How much larger than on iPhone hero orbs are drawn: the window's size relative to an iPhone's, by the
-/// tighter of width and height, between 1 and 1.5. iPad portrait grows the most, landscape and Mac less
-/// (height limits them), and Split View or a narrow window falls back to the iPhone size.
 enum OrbScale {
     static let phone = CGSize(width: 402, height: 874)
     static let range: ClosedRange<CGFloat> = 1...1.5
@@ -81,12 +61,9 @@ enum OrbScale {
 }
 
 extension EnvironmentValues {
-    /// Set once at the root from the window size (`OrbScale.forWindow`).
     @Entry var orbScale: CGFloat = 1
 }
 
-/// The halo: a radial gradient that fades to nothing at `glowReach`, drawn outside the per-frame
-/// timeline (it depends only on the balance) and without a blur pass.
 struct OrbGlow: View, Animatable {
     var balance: Double
     @Environment(\.theme) private var theme
@@ -113,8 +90,6 @@ struct OrbGlow: View, Animatable {
     }
 }
 
-/// One frame of the orb, drawn by the `liquidOrb` Metal shader. Animatable in `balance`, so a score
-/// change blends smoothly.
 private struct OrbSurface: View, Animatable {
     var balance: Double
     var energy: Double

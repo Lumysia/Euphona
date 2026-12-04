@@ -1,11 +1,6 @@
 @preconcurrency import AVFAudio
 import Foundation
 
-/// A polyphonic sine synth with a piano-like envelope: 6 ms linear attack,
-/// sustain decaying as 0.65 + 0.35·e^(−0.9 t), 8 ms release, and tanh soft clipping.
-///
-/// It lives in EuphonaKit, which has no default actor isolation: the render block runs on the realtime
-/// audio thread. All state is guarded by `lock`.
 public final class PianoSynth: @unchecked Sendable {
     public static let sampleRate = 48_000.0
     static let attack = 0.006
@@ -48,7 +43,6 @@ public final class PianoSynth: @unchecked Sendable {
             started = true
         }
         lock.withLock {
-            // Pressing a ringing key restarts its envelope without a click.
             var voice = voices[midi] ?? Voice(frequency: Self.frequency(midi: midi))
             voice.age = 0
             voice.releasedAt = nil

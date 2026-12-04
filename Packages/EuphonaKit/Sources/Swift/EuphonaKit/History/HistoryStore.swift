@@ -1,7 +1,6 @@
 import Foundation
 import SwiftData
 
-/// History operations on SwiftData.
 @MainActor
 public struct HistoryStore {
     public let context: ModelContext
@@ -12,7 +11,6 @@ public struct HistoryStore {
         self.calendar = calendar
     }
 
-    /// Pinned first, then newest first — the order the cap keeps.
     public static func ordered(_ records: [AnalysisRecord]) -> [AnalysisRecord] {
         let newestFirst = records.sorted { $0.date > $1.date }
         return newestFirst.filter(\.pinned) + newestFirst.filter { !$0.pinned }
@@ -31,17 +29,12 @@ public struct HistoryStore {
         return record
     }
 
-    /// The analysis a result is compared with: the latest one before `date` with the same scoring profile.
-    /// New results and records from history both use it, so a record
-    /// shows the same comparison wherever it is opened.
     public func previousAnalysis(before date: Date, profile: ScoreProfile) throws -> AnalysisRecord? {
         try context.fetch(FetchDescriptor<AnalysisRecord>())
             .filter { $0.date < date && $0.scoreProfile == profile }
             .max { $0.date < $1.date }
     }
 
-    /// Brings every stored overall score in line with today's scoring rules (lists and charts read
-    /// the stored score; the result itself is always rescored when opened). Saves only on a change.
     public func rescoreAnalyses() throws {
         var changed = false
         for record in try analyses() {
@@ -56,8 +49,6 @@ public struct HistoryStore {
         try context.save()
     }
 
-    /// Deletes every stored model. Objects are deleted one by one: batch deletes skip CloudKit, and the
-    /// erase has to reach iCloud and the person's other devices.
     public func deleteEverything() throws {
         for model in HistorySchema.models { try deleteAll(model) }
         try context.save()
@@ -72,7 +63,6 @@ public struct HistoryStore {
         try context.save()
     }
 
-    /// Analyses since the last average-F0 reset count toward the average, like pitch sessions do.
     public func averageF0ResetDate() throws -> Date? {
         try context.fetch(FetchDescriptor<AverageF0Reset>()).map(\.date).max()
     }
@@ -88,7 +78,6 @@ public struct HistoryStore {
         try context.save()
     }
 
-    /// Starts the average pitch over: drops pitch sessions and ignores older analyses.
     public func resetAverageF0(at date: Date = .now) throws {
         for session in try pitchSessions() { context.delete(session) }
         context.insert(AverageF0Reset(date: date))
@@ -106,8 +95,6 @@ public struct HistoryStore {
         Set(try context.fetch(FetchDescriptor<OpenedDay>()).map { calendar.startOfDay(for: $0.day) })
     }
 
-    // MARK: Coach
-
     public func coachAttempts(goal: VoiceGoal) throws -> [CoachAttempt] {
         let raw = goal.rawValue
         return try context.fetch(FetchDescriptor<CoachAttempt>(predicate: #Predicate { $0.goalRaw == raw }, sortBy: [SortDescriptor(\.date)]))
@@ -122,7 +109,6 @@ public struct HistoryStore {
         return attempt
     }
 
-    /// Today's check-in, the latest one if several devices added one.
     public func checkIn(on day: Date = .now, calendar: Calendar = .current) throws -> VoiceCheckIn? {
         let start = calendar.startOfDay(for: day), end = calendar.date(byAdding: .day, value: 1, to: start)!
         var descriptor = FetchDescriptor<VoiceCheckIn>(predicate: #Predicate { $0.date >= start && $0.date < end },
@@ -152,7 +138,6 @@ public struct HistoryStore {
         try context.save()
     }
 
-    /// Today's requests, folded.
     public func requests(on day: Date = .now, calendar: Calendar = .current) throws -> PlanRequests {
         let start = calendar.startOfDay(for: day)
         let end = calendar.date(byAdding: .day, value: 1, to: start)!

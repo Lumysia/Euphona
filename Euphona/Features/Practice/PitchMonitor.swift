@@ -3,7 +3,6 @@ import Observation
 import EuphonaKit
 import SwiftData
 
-/// Live pitch: microphone → realtime F0 → points, with rewind and a session summary.
 @MainActor @Observable
 final class PitchMonitor {
     static let windowSeconds = 3.0
@@ -29,8 +28,6 @@ final class PitchMonitor {
     @ObservationIgnored private var sum = 0.0
     @ObservationIgnored private var count = 0
 
-    /// The pitch to show: during replay the point under the playhead, live the last voiced point
-    /// unless it is more than 2 s old.
     var currentHz: Double? {
         if let playhead = replay.playhead {
             guard let point = points.last(where: { $0.time <= playhead }), playhead - point.time <= Self.replayHoldSeconds else { return nil }
@@ -41,12 +38,10 @@ final class PitchMonitor {
         return voiced.hz
     }
 
-    /// Share of this session's voiced points on `target`.
     func share(on target: PitchTarget) -> Double? {
         PitchTarget.share(points.compactMap { point in point.hz.map { (point.time, $0) } }, on: target)
     }
 
-    /// The right edge of the visible window.
     var windowEnd: Double {
         if let start = replay.windowStart { return start + Self.windowSeconds }
         return points.last?.time ?? 0
@@ -89,7 +84,6 @@ final class PitchMonitor {
         state = .paused
     }
 
-    /// Steps back one window and plays it; live analysis resumes at the end.
     func rewind(engine: VoiceEngine, settings: AppSettings) {
         guard state != .idle, !points.isEmpty else { return }
         pause()
@@ -98,7 +92,6 @@ final class PitchMonitor {
         }
     }
 
-    /// Stops and saves the session's mean pitch, if anything was voiced.
     func finish(context: ModelContext) {
         capture.stop()
         feed?.cancel()

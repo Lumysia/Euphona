@@ -18,7 +18,6 @@ extension Exercise {
         }
     }
 
-    /// A goal value written for people: a share as a percent, a score as a number.
     func formatted(_ value: Double) -> String {
         switch goal.measure {
         case .onTarget, .completed: value.percent(decimals: 0)
@@ -26,12 +25,10 @@ extension Exercise {
         }
     }
 
-    /// The goal in a few words: its time for a warm-up, its target otherwise.
     var goalSummary: String {
         tool == .timed ? Duration.seconds(seconds).formatted(.units(allowed: [.minutes, .seconds], width: .wide)) : describe(goal.pass)
     }
 
-    /// "72 % in range", "timbre 64", …
     func describe(_ value: Double) -> String {
         let text = formatted(value)
         return switch goal.measure {
@@ -114,7 +111,6 @@ extension Adjustment {
     }
 }
 
-/// Prompts for speaking freely, numbered in the catalog as `coach_talk_prompt_<n>`.
 enum TalkPrompts {
     static let count = 8
 

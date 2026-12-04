@@ -21,7 +21,6 @@ SPECIFIER = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?(?:ll)?[@dfsu%]")
 
 
 def source() -> dict[str, dict[str, str]]:
-    """Every key in the two catalogs: {key: {"en": ..., "zh-Hans": ...}}."""
     out = {}
     for catalog in ("Localizable.xcstrings", "InfoPlist.xcstrings"):
         for key, entry in json.loads((ROOT / "Euphona" / catalog).read_text())["strings"].items():
@@ -33,7 +32,6 @@ def source() -> dict[str, dict[str, str]]:
 
 
 def text(localization: dict) -> str:
-    """A plain string, or the 'other' form of a plural or device variation."""
     if "stringUnit" in localization:
         return localization["stringUnit"]["value"]
     (variation,) = localization["variations"].values()
@@ -41,7 +39,6 @@ def text(localization: dict) -> str:
 
 
 def specifiers(text: str) -> list[str]:
-    """The format specifiers, positions dropped: %1$lld and %lld are the same lone argument."""
     return sorted(re.sub(r"\d+\$", "", spec) for spec in SPECIFIER.findall(text))
 
 

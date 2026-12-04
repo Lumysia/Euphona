@@ -1,8 +1,3 @@
-"""Scores recordings with Euphona's trained timbre head, flow and ease, through the app's own path.
-
-    uv run python score.py recording.m4a [more files...]
-"""
-
 import sys
 
 import numpy as np

@@ -1,7 +1,6 @@
 import EuphonaKit
 import SwiftUI
 
-/// The last 3 s of pitch over pink and blue bands split at 165 Hz, with the target band or glide.
 struct PitchChart: View {
     @Environment(\.theme) private var theme
     var monitor: PitchMonitor

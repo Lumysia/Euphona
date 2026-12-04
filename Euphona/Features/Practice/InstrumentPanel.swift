@@ -1,12 +1,8 @@
 import SwiftUI
 
-/// The layout every Practice tool shares: a large live reading, one large card for the instrument,
-/// and a Liquid Glass control bar. The same type, spacing and motion on every page keep the four
-/// tools one family.
 struct InstrumentPanel<Card: View, Controls: View>: View {
     var title: LocalizedStringResource
     var reading: InstrumentReading
-    /// Dark cards suit images that read best on black, such as the spectrogram.
     var darkCard = false
     @ViewBuilder var card: Card
     @ViewBuilder var controls: Controls
@@ -44,11 +40,9 @@ struct InstrumentPanel<Card: View, Controls: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 }
 
-/// The big number on top of a Practice tool, with its unit and one line of context below.
 struct InstrumentReading: View {
     var value: String?
     var unit: String = ""
-    /// Shown in place of the number until there is one.
     var symbol: String
     var color: Color = .primary
     var detail: Text
@@ -90,8 +84,6 @@ struct InstrumentReading: View {
     }
 }
 
-/// The main control of a Practice tool: one prominent glass capsule whose symbol and title follow
-/// the state.
 struct InstrumentPrimaryButton: View {
     var title: LocalizedStringResource
     var symbol: String
@@ -109,7 +101,6 @@ struct InstrumentPrimaryButton: View {
     }
 }
 
-/// A round glass button beside the main control.
 struct InstrumentSideButton: View {
     var symbol: String
     var label: LocalizedStringResource
@@ -127,7 +118,6 @@ struct InstrumentSideButton: View {
     }
 }
 
-/// "Rewind 3 seconds" above the control bar while looking back through a recording.
 struct ReplayBadge: View {
     var text: Text
 
@@ -144,7 +134,6 @@ enum NoteName {
 
     static func of(midi: Int) -> String { "\(names[((midi % 12) + 12) % 12])\(midi / 12 - 1)" }
 
-    /// The nearest equal-tempered note to a frequency (A4 = 440 Hz).
     static func of(hz: Double) -> String? {
         guard hz > 0, hz.isFinite else { return nil }
         return of(midi: Int((69 + 12 * log2(hz / 440)).rounded()))

@@ -1,22 +1,3 @@
-"""Speech flow: how evenly someone speaks, from pace and pauses only, never from voice or style.
-
-Two measures, both computable in the app from what the analyzer already has:
-
-- articulation rate: loudness peaks (syllable nuclei, as `prosody.py`) per second of speech;
-- pause share: the silent gaps between speech segments, over the span from the first speech to the
-  last.
-
-Flow is 100 inside the range natural read speech covers and falls smoothly (smoothstep, in log rate
-and in pause share) to 0 beyond it, so only rushed or halting speech costs anything. Slow speech has
-no rate limit: a slow style is not a fault, and about 2 % of natural FLEURS clips measure under 1.5
-syllables per second (the peak counter misses quiet syllables). Very slow speech still shows in its
-pauses. On FLEURS (15 languages, 40 clips each): natural 0.3 % below 80; halting 76 %, rushed
-(1.8-2.8x) 40 %, dragged 8 %. The rate measure separates rushed speech only moderately (AUC 0.90;
-the modulation spectrum, 0.79, was worse), so its limit is set for few false alarms.
-
-    uv run python flow.py            # calibrates on FLEURS and tests rushed, dragged, halting speech
-"""
-
 import csv
 import json
 from concurrent.futures import ProcessPoolExecutor
@@ -29,8 +10,6 @@ from prosody import Prosody
 
 DATA = Path(__file__).resolve().parents[2] / ".build/voice-model/data"
 FLEURS = DATA / "fleurs"
-# Each limit: (full flow up to here, no flow from here), set from natural FLEURS speech (`main`).
-# The app's `SpeechFlow` uses the same numbers.
 RATE_FAST = (5.4, 7.0)
 PAUSE_SHARE = (0.28, 0.55)
 
@@ -46,7 +25,6 @@ def measures(samples: np.ndarray, segments: list[tuple[int, int]], prosody: Pros
 
 
 def fall(value: float, full: float, none: float) -> float:
-    """1 up to `full`, 0 from `none`, smoothstep between (either direction)."""
     x = np.clip((value - none) / (full - none), 0, 1)
     return float(x * x * (3 - 2 * x))
 
@@ -80,7 +58,6 @@ def _measure(job):
 
 
 def halting(samples, segments, rng):
-    """Silences of 0.8-2.5 s cut in at quiet moments inside speech, one every 1-3 seconds."""
     out, last = [], 0
     for a, b in segments:
         point = a + int(rng.uniform(0.8, 2.5) * SAMPLE_RATE)

@@ -3,7 +3,6 @@ import EuphonaKit
 import SwiftData
 import SwiftUI
 
-/// Progress: trends over a chosen range, the activity calendar and every record.
 struct ProgressTabView: View {
     @Query(sort: \AnalysisRecord.date) private var records: [AnalysisRecord]
     @Query private var sessions: [PitchSession]
@@ -119,7 +118,6 @@ extension InsightMetric {
         }
     }
 
-    /// The overall score takes the theme color; the components their own, fitted to the theme.
     func color(_ theme: ThemeColors) -> Color {
         switch self {
         case .composite: theme.tint

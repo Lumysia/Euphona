@@ -3,18 +3,11 @@ import AVFoundation
 public enum AudioFileReader {
     public struct Unreadable: Error {}
 
-    /// Reads the sound of any file AVFoundation opens, audio or video, as mono float PCM at the
-    /// file's own rate; the analyzer resamples to 16 kHz itself. `maximumSeconds` keeps only the
-    /// start of a long file.
     public static func read(_ url: URL, maximumSeconds: Double? = nil) async throws -> PCMBuffer {
         let asset = AVURLAsset(url: url)
         guard let track = try await asset.loadTracks(withMediaType: .audio).first else { throw Unreadable() }
         let description = try await track.load(.formatDescriptions).first
         let rate = description.flatMap { CMAudioFormatDescriptionGetStreamBasicDescription($0)?.pointee.mSampleRate } ?? 44_100
-        // Decoding blocks its thread until each buffer is ready, so it runs on a dispatch queue rather
-        // than holding one of Swift concurrency's few threads; with all of those blocked in readers
-        // at once (a few parallel reads on a small machine), decoding never finished.
-        // The track only describes the file; after this it is used on the decoding queue alone.
         nonisolated(unsafe) let decodedTrack = track
         return try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {

@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// A system font at a designed point size that still follows Dynamic Type, scaling with the given
-/// text style. For hero numbers and symbols that the text styles don't cover.
 private struct ScaledSystemFont: ViewModifier {
     @ScaledMetric private var size: CGFloat
     var weight: Font.Weight

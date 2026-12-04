@@ -1,5 +1,3 @@
-"""The extracted examples, split by speaker, with a few whole languages held out."""
-
 import hashlib
 from dataclasses import dataclass
 from pathlib import Path
@@ -8,7 +6,6 @@ import numpy as np
 
 from extract import OUT
 
-# Never trained on: shows how the models do on a language they have not heard.
 HELD_OUT_LANGUAGES = ("ka", "sw", "uk", "yue", "eu")
 
 
@@ -19,8 +16,8 @@ class Examples:
     gender: np.ndarray
     kind: np.ndarray
     timbre: np.ndarray
-    windows: list[np.ndarray]  # per example, (n, 192) float32
-    split: np.ndarray  # train, val, test (held-out speakers), unseen (held-out languages), fleurs
+    windows: list[np.ndarray]
+    split: np.ndarray
 
     def subset(self, mask: np.ndarray) -> "Examples":
         index = np.flatnonzero(mask)

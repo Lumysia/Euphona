@@ -1,8 +1,5 @@
 name: Screenshots
 
-# By hand, before an App Store submission: screenshots of the debug build with demo history on the
-# iPhone, iPad and Mac sizes App Store Connect asks for, in every app language (or the ones given),
-# uploaded as one artifact per platform and language group.
 on:
   workflow_dispatch:
     inputs:
@@ -31,8 +28,6 @@ jobs:
       - id: groups
         env:
           LANGUAGES: ${{ inputs.languages }}
-        # Four languages per job: a job boots each simulator once, since a boot takes longer than a
-        # language's shots, and stays well inside its time limit.
         run: |
           if [ -z "$LANGUAGES" ]; then
             LANGUAGES="en zh-Hans $(basename -s .json tools/strings/translations/*.json | tr '\n' ' ')"
@@ -50,14 +45,12 @@ jobs:
           - platform: iOS
             destination: generic/platform=iOS Simulator
             products: Debug-iphonesimulator
-          # Ad hoc signed without entitlements: no sandbox, so the demo clips in the checkout can be read.
           - platform: macOS
             destination: generic/platform=macOS
             products: Debug
             signing: CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= CODE_SIGN_ENTITLEMENTS= ENABLE_APP_SANDBOX=NO
     steps:
       - uses: actions/checkout@v7
-      # The same cache as CI, so the ONNX Runtime download is shared.
       - uses: actions/cache@v6
         with:
           path: build/SourcePackages/artifacts

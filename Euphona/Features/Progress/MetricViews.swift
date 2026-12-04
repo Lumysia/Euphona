@@ -3,12 +3,10 @@ import EuphonaKit
 import SwiftData
 import SwiftUI
 
-/// A metric's latest value, its change against the earlier average, and a trend line.
 struct MetricCard: View {
     @Environment(\.theme) private var theme
     var metric: InsightMetric
     var samples: [AnalysisSample]
-    /// Overrides the mean of earlier values (pitch uses the average F0 of sessions and analyses).
     var baseline: Double?
     var large: Bool
     @AppStorage(InsightRange.storageKey) private var range: InsightRange = .month
@@ -37,7 +35,6 @@ struct MetricCard: View {
                 if let reference {
                     Text(.dashboardBaselineAverage(metric.format(reference))).font(.caption).foregroundStyle(.secondary)
                 }
-                // Cards in a grid row share its height; the chart sits at the bottom so the charts line up.
                 Spacer(minLength: 0)
                 if points.count < 2, let value = points.first?.1 {
                     LevelBar(metric: metric, value: value, showsLabels: large).padding(.top, large ? 8 : 4)
@@ -58,10 +55,8 @@ struct MetricCard: View {
 }
 
 extension InsightRange {
-    /// Where the chosen range is stored, shared by Progress and every metric's detail.
     static let storageKey = "insight_range"
 
-    /// The best analysis of each day within this range, oldest first.
     func dailyBest(of records: [AnalysisRecord], now: Date = .now, calendar: Calendar = .current) -> [AnalysisSample] {
         let inRange = records.map(AnalysisSample.init).filter { contains($0.date, now: now, calendar: calendar) }
         return Insights.dailyBest(inRange, calendar: calendar)
@@ -73,7 +68,6 @@ struct TrendChart: View {
     var points: [(Date, Double)]
     var metric: InsightMetric
     var interactive: Bool
-    /// Where the time axis starts, so a single point sits at the right with room for the trend to come.
     var since: Date?
     @State private var selection: Date?
 
@@ -85,7 +79,6 @@ struct TrendChart: View {
         }
     }
 
-    /// One analysis so far: where the value sits on its scale, until there is a trend to draw.
     private func single(_ point: (Date, Double)) -> some View {
         LevelBar(metric: metric, value: point.1, showsLabels: interactive)
     }
@@ -120,8 +113,6 @@ struct TrendChart: View {
 }
 
 private extension View {
-    /// Interactive charts select a date under the finger. Chart thumbnails sit inside links: any
-    /// selection gesture there, even bound to a constant, swallows the tap meant for the link.
     @ViewBuilder func selectable(_ interactive: Bool, selection: Binding<Date?>) -> some View {
         if interactive {
             chartXSelection(value: selection)
@@ -131,8 +122,6 @@ private extension View {
     }
 }
 
-/// A value on its scale: score bands for scores (with the 60 pass line for the overall score), pink above
-/// and blue below 165 Hz for pitch.
 struct LevelBar: View {
     @Environment(\.theme) private var theme
     var metric: InsightMetric
@@ -203,7 +192,6 @@ struct LevelBar: View {
     }
 }
 
-/// Shown under a chart until there are at least two days to compare.
 struct TrendHint: View {
     var body: some View {
         Label { Text(.dashboardMetricEmptyDescription) } icon: { Image(systemName: "sparkles") }
@@ -212,7 +200,6 @@ struct TrendHint: View {
     }
 }
 
-/// Reads its own data, so it only needs the metric (see `Route`).
 struct MetricDetailView: View {
     var metric: InsightMetric
     @Query(sort: \AnalysisRecord.date) private var records: [AnalysisRecord]

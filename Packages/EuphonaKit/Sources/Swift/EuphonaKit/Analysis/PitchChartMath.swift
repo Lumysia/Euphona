@@ -1,9 +1,6 @@
 import CoreGraphics
 
-/// Axis and curve rules of the live pitch chart.
 public enum PitchChartMath {
-    /// Ticks every 20/50/100/200 Hz depending on the span, plus the pitch midpoint when no tick is within
-/// 0.5 Hz of it.
     public static func ticks(min low: Double, max high: Double) -> [Double] {
         let span = Swift.max(high - low, 1)
         let step: Double = span <= 120 ? 20 : span <= 250 ? 50 : span <= 600 ? 100 : 200
@@ -16,9 +13,6 @@ public enum PitchChartMath {
         return ticks
     }
 
-    /// A uniform cubic B-spline through `points` as Bézier segments, with mirrored phantom ends and
-    /// handle x clamped to each segment so time never runs backwards. Fewer than four control points
-    /// (after padding) gives the polyline.
     public static func bSpline(_ points: [CGPoint]) -> [(start: CGPoint, control1: CGPoint, control2: CGPoint, end: CGPoint)] {
         guard points.count >= 2 else { return [] }
         let padded = [CGPoint(x: 2 * points[0].x - points[1].x, y: 2 * points[0].y - points[1].y)] + points

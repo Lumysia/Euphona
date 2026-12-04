@@ -6,19 +6,6 @@ import SwiftUI
 import UIKit
 #endif
 
-/// A scripted walk through the main flow, for App Review screen recordings (`-demo_tour 1`): Today, an
-/// imported analysis (`-demo_import <file>`) and its result, the live pitch tool, Coach and Progress.
-/// Pair it with `-demo_input <file>` so the pitch tool hears a file instead of the microphone, and with
-/// `-demo_record <file>` so the app records itself (`DemoRecorder`); on iPhone and iPad a relative path is
-/// in the app's Documents folder. Every step is logged (`DemoLog`).
-///
-/// On Mac the tour starts at launch and the app quits when it ends. On iPhone and iPad the person holding
-/// the device starts it from a full-screen card (`DemoTourCard`), so iOS's recording consent comes only
-/// after their tap; leaving the app for the background ends the take, keeping what was recorded, and the
-/// card comes back for a new one. A take is written under its own name and becomes the `-demo_record`
-/// file only once the tour ran to the end. Records the tour makes are dated after
-/// `-demo_tour_since <ISO 8601 date>` (default: this launch) and are removed before each take, so the
-/// history on screen is the demo history plus one take.
 @MainActor @Observable
 final class DemoTour {
     static let shared = DemoTour()
@@ -26,14 +13,11 @@ final class DemoTour {
 
     enum Step { case idle, importAudio, openTool, startTool, closeTool }
     enum Phase { case off, ready, starting, recording, closing, finished }
-    /// Why the card is back, shown on it.
     enum Setback { case leftApp, notStarted }
 
-    /// What the views showing each part of the tour react to.
     private(set) var step: Step = .idle
     private(set) var phase: Phase = .off
     private(set) var setback: Setback?
-    /// Set by the analysis once its result is on screen.
     var analysisFinished = false
 
     struct Actions {
@@ -50,7 +34,6 @@ final class DemoTour {
     private let since: Date = UserDefaults.standard.string(forKey: "demo_tour_since")
         .flatMap { try? Date($0, strategy: .iso8601) } ?? .now
 
-    /// Called once the app's first screen is up.
     func start(_ actions: Actions) {
         guard Self.isOn, phase == .off else { return }
         self.actions = actions
@@ -66,7 +49,6 @@ final class DemoTour {
         #endif
     }
 
-    /// The start card's tap.
     func begin() {
         guard phase == .ready else { return }
         DemoLog.write("start card tapped")
@@ -93,7 +75,6 @@ final class DemoTour {
             return
         }
         #if os(iOS)
-        // Left while the consent alert was up.
         guard UIApplication.shared.applicationState != .background else {
             phase = .recording
             interrupt("app in the background when capture started")
@@ -103,7 +84,6 @@ final class DemoTour {
         phase = .recording
         DemoLog.write("tour started")
         do { try await tour(actions) } catch {
-            // Cancelled by `interrupt`, which closes the file.
             return
         }
         phase = .closing
@@ -157,7 +137,6 @@ final class DemoTour {
         try await Task.sleep(for: .seconds(seconds))
     }
 
-    /// Back to Today with nothing open, as at launch.
     private func reset(_ actions: Actions) {
         actions.closeAnalysis()
         step = .idle
@@ -193,7 +172,6 @@ final class DemoTour {
         #endif
     }
 
-    /// Where the finished take goes, with the recorder's file type.
     private static var recording: URL? {
         UserDefaults.standard.string(forKey: "demo_record").map { path in
             let url = path.hasPrefix("/") ? URL(filePath: path) : URL.documentsDirectory.appending(path: path)
@@ -201,12 +179,10 @@ final class DemoTour {
         }
     }
 
-    /// A take's own file beside the finished one.
     private static func takeFile(for final: URL) -> URL {
         sibling(of: final, tag: "take")
     }
 
-    /// A finished take from an earlier launch keeps its content under another name.
     private static func moveAside(_ final: URL) {
         guard FileManager.default.fileExists(atPath: final.path) else { return }
         let earlier = sibling(of: final, tag: "earlier")
@@ -235,14 +211,11 @@ final class DemoTour {
         }
     }
 
-    /// Only going to the background ends a take: iOS also resigns the app for a moment when its
-    /// recording consent closes, or while Control Center is open, and capture goes on through those.
     private func lifecycle(_ name: Notification.Name, _ label: String) {
         DemoLog.write("app \(label) (\(phase))")
         if name == UIApplication.didEnterBackgroundNotification { interrupt("app left") }
     }
 
-    /// Ends a running take: the tour stops, the file written so far is closed, and the card comes back.
     private func interrupt(_ reason: String) {
         guard phase == .recording else { return }
         DemoLog.write("take interrupted: \(reason)")

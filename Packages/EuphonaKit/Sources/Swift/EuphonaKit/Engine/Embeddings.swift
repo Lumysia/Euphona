@@ -1,8 +1,6 @@
 import Accelerate
 import Foundation
 
-/// Where the speaker embeddings are taken: 1.515 s windows every 0.1 s inside each speech segment;
-/// a segment shorter than one window is used whole.
 struct EmbeddingWindows: Sendable {
     static let length = 24_240
     static let stride = 1_600
@@ -29,7 +27,6 @@ struct EmbeddingWindows: Sendable {
     }
 }
 
-/// SpeechBrain ECAPA-TDNN (Apache 2.0), exported with its filterbank front end.
 struct SpeakerEncoder: Sendable {
     static let batch = 16
     let model: ONNXModel
@@ -63,8 +60,6 @@ enum EmbeddingMath {
         return vDSP.divide(v, norm)
     }
 
-    /// A recording's embedding statistics: the normalized mean of the normalized windows, then their
-    /// per-dimension standard deviation.
     static func statistics(_ embeddings: [[Float]]) -> (mean: [Float], std: [Float]) {
         let units = embeddings.map(Self.normalized)
         let n = Float(units.count)
@@ -80,12 +75,10 @@ enum EmbeddingMath {
     }
 }
 
-/// Our timbre head and ease model (see tools/voice-model).
 struct ScoreHeads: Sendable {
     let timbre: ONNXModel
     let ease: ONNXModel
 
-    /// Timbre probability per window, 0 (masculine) to 1 (feminine).
     func timbre(_ embeddings: [[Float]]) throws -> [Float] {
         var out: [Float] = []
         for start in stride(from: 0, to: embeddings.count, by: 64) {
@@ -96,7 +89,6 @@ struct ScoreHeads: Sendable {
         return out
     }
 
-    /// Ease 0–100 from a recording's embedding statistics (`EmbeddingMath.statistics`, mean then std).
     func ease(_ statistics: [Float]) throws -> Float {
         let input = Tensor(statistics, shape: [1, statistics.count])
         return try ease.run([("features", .floats(input))], outputs: ["ease"])[0].values[0]

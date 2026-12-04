@@ -1,7 +1,5 @@
 import Foundation
 
-/// Spectrogram math: 256 log-spaced bands (band 0 is the highest frequency), the
-/// peak per band, and a dB-to-color ramp.
 public enum SpectrumBands {
     public static let count = 256
     public static let floorDb: Float = -90
@@ -26,10 +24,8 @@ public enum SpectrumBands {
         }
     }
 
-    /// 0…1 position of a dB value on the color ramp.
     public static func level(_ db: Float) -> Float { min(max((db - floorDb) / rangeDb, 0), 1) }
 
-    /// RGB for a level: night → blue → cyan → pink → warm white (stops at 0.28, 0.50, 0.68).
     public static func color(_ level: Float) -> (UInt8, UInt8, UInt8) {
         let stops: [(Float, UInt32)] = [(0, 0x111827), (0.28, 0x2357D8), (0.50, 0x19B9C8), (0.68, 0xE75480), (1, 0xFFD9A0)]
         let upper = stops.firstIndex { $0.0 >= level } ?? stops.count - 1

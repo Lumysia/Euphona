@@ -1,12 +1,10 @@
 import Foundation
 
-/// Which voice direction the overall score rewards.
 public enum ScoreProfile: String, Codable, Sendable, CaseIterable {
     case feminization
     case masculinization
 }
 
-/// Pitch and threading settings, read when an analyzer is created.
 public struct AnalyzerSettings: Sendable, Equatable, Codable {
     public var threads: Int
     public var minF0Hz: Float
@@ -20,7 +18,6 @@ public struct AnalyzerSettings: Sendable, Equatable, Codable {
         self.minConfidence = minConfidence
     }
 
-    /// Three quarters of the cores, 75–350 Hz, confidence 0.9.
     public static let standard = AnalyzerSettings(
         threads: defaultThreads, minF0Hz: 75, maxF0Hz: 350, minConfidence: 0.9
     )
@@ -32,7 +29,6 @@ public struct AnalyzerSettings: Sendable, Equatable, Codable {
     public static let confidenceRange: ClosedRange<Float> = 0.3...0.99
 }
 
-/// Mono or interleaved float PCM in [-1, 1].
 public struct PCMBuffer: Sendable {
     public var samples: [Float]
     public var sampleRate: Int
@@ -61,7 +57,6 @@ public struct SpeechInterval: Sendable, Equatable, Codable {
     public var duration: TimeInterval { max(0, end - start) }
 }
 
-/// A failure of the analysis engine.
 public struct AnalysisError: Error, Sendable, Equatable {
     public enum Kind: Sendable, Equatable {
         case model, noSpeech, unsupportedFormat, internalError

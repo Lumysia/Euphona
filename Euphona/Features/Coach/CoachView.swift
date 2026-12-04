@@ -2,9 +2,6 @@ import EuphonaKit
 import SwiftData
 import SwiftUI
 
-/// The Coach tab: today's lesson, talking with the coach, where the voice is now, and the skill path.
-/// Lessons and talking about them start once an analysis has set where the voice is; until then the
-/// tab asks for one and shows the path.
 struct CoachView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(ErrorCenter.self) private var errors
@@ -42,7 +39,6 @@ struct CoachView: View {
                     } else {
                         TodayLessonCard(plan: plan, lesson: plan.lesson(checkIn: todaysCheckIn), doneToday: doneToday, start: start)
                     }
-                    // Before the first analysis there is no lesson to talk about or change.
                     if let baseline = plan.baseline {
                         CoachSection(.coachTellTitle, footer: plan.requests != .none ? .coachTellActive : nil) {
                             VStack(alignment: .leading, spacing: 0) {
@@ -92,7 +88,6 @@ struct CoachView: View {
         #endif
     }
 
-    /// A lesson toward this goal was taken to its end today.
     private var doneToday: Bool {
         completed.contains { Calendar.current.isDateInToday($0.date) && $0.goalRaw == settings.voiceGoal.rawValue }
     }
@@ -111,7 +106,6 @@ extension LessonSession: Identifiable {
     nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
 }
 
-/// A titled card on the Coach tab, with an optional note under it.
 private struct CoachSection<Content: View>: View {
     var title: LocalizedStringResource
     var footer: LocalizedStringResource?
@@ -137,7 +131,6 @@ private struct CoachSection<Content: View>: View {
     }
 }
 
-/// The coach's latest message.
 private struct LastNote: View {
     var note: CoachNote
 
@@ -152,7 +145,6 @@ private struct LastNote: View {
     }
 }
 
-/// A row that opens a screen, the way Progress lists its links.
 private struct LinkRow: View {
     var title: LocalizedStringResource
     var symbol: String
@@ -170,7 +162,6 @@ private struct LinkRow: View {
     }
 }
 
-/// Before any analysis toward the goal: the one analysis every target grows from.
 private struct FirstAnalysisCard: View {
     @Environment(\.theme) private var theme
     var start: () -> Void
@@ -198,7 +189,6 @@ private struct FirstAnalysisCard: View {
     }
 }
 
-/// The day's lesson: its focus and level, its steps, and the one button that starts it.
 private struct TodayLessonCard: View {
     @Environment(\.theme) private var theme
     var plan: CoachPlan
@@ -209,7 +199,6 @@ private struct TodayLessonCard: View {
     private var steps: [Exercise] { lesson.steps.map(plan.exercise(for:)) }
 
     private var minutes: Int {
-        // Each step's time plus about a minute to read and review it.
         Int((steps.reduce(0) { $0 + $1.seconds + 60 } / 60).rounded())
     }
 
@@ -256,7 +245,6 @@ private struct TodayLessonCard: View {
     }
 }
 
-/// Where the voice is now, from the latest analyses: what today's targets grow from.
 private struct StartingPoint: View {
     var baseline: VoiceBaseline
 
@@ -280,7 +268,6 @@ private struct StartingPoint: View {
     }
 }
 
-/// "Level 3 of 4", with an arrow when today's requests moved it from the earned level.
 private struct LevelText: View {
     var level: Int
     var levels: Int
@@ -296,7 +283,6 @@ private struct LevelText: View {
     }
 }
 
-/// One skill on the path: how far along it is, and the focus skill's level today.
 private struct SkillRow: View {
     var skill: Skill
     var progress: SkillProgress
@@ -328,11 +314,9 @@ private struct SkillRow: View {
     }
 }
 
-/// How far along a skill is, as a ring in the theme's tint around the skill's symbol.
 private struct SkillRing: View {
     var fraction: Double
     var symbol: String
-    /// Nil for the tint.
     var color: Color?
 
     var body: some View {

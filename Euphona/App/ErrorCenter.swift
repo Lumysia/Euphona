@@ -1,7 +1,6 @@
 import Observation
 import SwiftUI
 
-/// Failures the user should know about, shown as one system alert at the root of each window.
 @MainActor @Observable
 final class ErrorCenter {
     struct Failure: Identifiable {
@@ -12,7 +11,6 @@ final class ErrorCenter {
 
     var current: Failure?
 
-    /// Runs `work` and reports `title` if it throws.
     func attempt(_ title: LocalizedStringResource, _ work: () throws -> Void) {
         do { try work() } catch { report(title) }
     }
@@ -22,8 +20,6 @@ final class ErrorCenter {
     }
 }
 
-/// Presents the error center's failures in the view the user is looking at: `isActive` is false
-/// while this view has a sheet or cover over it, and on Mac only the key window shows the alert.
 private struct ErrorAlerts: ViewModifier {
     var errors: ErrorCenter
     var isActive: Bool

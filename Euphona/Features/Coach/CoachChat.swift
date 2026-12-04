@@ -3,22 +3,14 @@ import FoundationModels
 import EuphonaKit
 import Synchronization
 
-/// The conversation with the coach. Every message starts a fresh session that sees today's data and
-/// the recent conversation, so nothing goes stale and the on-device context never fills up. The
-/// model answers briefly and may suggest a change to today's plan through `SuggestChange`; the model
-/// never changes the plan itself: the suggestion shows as a quick reply under its answer, and only
-/// the learner's tap applies it. A small model reads a joke or a stray word as a request too easily.
 enum CoachChat {
-    /// Messages of the conversation the model sees with each new message.
     static let contextMessages = 8
 
     struct Answer {
         var text: String
-        /// The change the model suggests, for the learner to confirm.
         var suggestion: PlanRequest?
     }
 
-    /// The coach's answer, or nil when the model couldn't answer.
     static func answer(_ message: String, plan: CoachPlan, snapshot: LanguageCoach.Snapshot, choice: CoachModelChoice) async -> Answer? {
         let calls = CallCounter()
         let suggestion = Suggestion(plan)
@@ -32,7 +24,6 @@ enum CoachChat {
 
         The learner now says: \(message)
         """
-        // The first answer after launch can fail while the model loads; one more try usually works.
         for _ in 0..<2 {
             guard let session = LanguageCoach.session(choice, tools: tools, instructions: instructions) else { return nil }
             calls.reset()
@@ -63,7 +54,6 @@ enum CoachChat {
     }
 }
 
-/// Suggests a change to today's plan, the way a quick reply would make it; the learner confirms.
 private struct SuggestChange: Tool {
     let name = "suggestChange"
     let description = "Suggests a change to today's training (easier, harder, rest, focus on one skill, or back to the plan) as a button the learner can tap."
@@ -99,14 +89,12 @@ private struct SuggestChange: Tool {
     }
 }
 
-/// The one change an answer suggests, if it would change today's lesson.
 private nonisolated final class Suggestion: Sendable {
     private let plan: CoachPlan
     private let state = Mutex<PlanRequest?>(nil)
 
     init(_ plan: CoachPlan) { self.plan = plan }
 
-    /// Keeps `request` when it would change the lesson; returns whether it did.
     func offer(_ request: PlanRequest) -> Bool {
         guard plan.isChanged(by: request) else { return false }
         state.withLock { $0 = request }

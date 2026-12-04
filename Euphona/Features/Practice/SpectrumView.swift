@@ -1,7 +1,6 @@
 import EuphonaKit
 import SwiftUI
 
-/// A live spectrogram in a dark card, with the strongest frequency read out on top.
 struct SpectrumView: View {
     @State private var monitor = SpectrumMonitor()
     static let gridHz: [Double] = [8000, 4000, 2000, 1000, 500, 250, 125]

@@ -2,7 +2,6 @@ import Foundation
 import Testing
 @testable import EuphonaKit
 
-/// A vowel made the source–filter way: a glottal pulse train through second-order resonators.
 enum SyntheticVowel {
     static func make(f0: Double, formants: [(hz: Double, bandwidth: Double)], seconds: Double = 0.5) -> [Float] {
         let rate = FormantTracker.sampleRate
@@ -39,7 +38,6 @@ struct LiveStreamTests {
         #expect(frames.count >= 10)
         let f1 = frames.map(\.formants.f1).sorted()[frames.count / 2]
         let f2 = frames.map(\.formants.f2).sorted()[frames.count / 2]
-        // A high voice samples the envelope only at its harmonics, so allow it more slack.
         let tolerance = f0 > 200 ? 0.12 : 0.06
         #expect(abs(f1 - 700) / 700 < tolerance)
         #expect(abs(f2 - 1_220) / 1_220 < tolerance)

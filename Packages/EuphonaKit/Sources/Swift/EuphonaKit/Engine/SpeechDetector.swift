@@ -1,6 +1,5 @@
 import Foundation
 
-/// Speech segments from Silero VAD, following Silero's own `get_speech_timestamps` algorithm.
 struct SpeechDetector: Sendable {
     static let sampleRate = 16_000
     private static let window = 512
@@ -13,7 +12,6 @@ struct SpeechDetector: Sendable {
 
     let model: ONNXModel
 
-    /// Sample ranges of speech in 16 kHz mono audio.
     func segments(_ samples: [Float]) throws -> [Range<Int>] {
         let probabilities = try speechProbabilities(samples)
         let endThreshold = max(startThreshold - 0.15, 0.01)
@@ -43,7 +41,6 @@ struct SpeechDetector: Sendable {
         return padded(speeches, count: samples.count)
     }
 
-    /// Widens each segment by the padding, splitting short gaps between neighbours.
     private func padded(_ speeches: [Range<Int>], count: Int) -> [Range<Int>] {
         let pad = Int(paddingSeconds * Double(Self.sampleRate))
         var bounds = speeches.map { [$0.lowerBound, $0.upperBound] }

@@ -1,7 +1,6 @@
 import EuphonaKit
 import SwiftUI
 
-/// The six official reading passages, or the person's own text.
 struct ReadingPassage {
     static let officialCount = 6
 
@@ -23,8 +22,6 @@ struct ReadingPassage {
     }
 }
 
-/// The passage to read aloud, scrollable, filling the space between the stage and the record button.
-/// Its title is a menu for switching passages; switching is off while recording.
 struct ReadingPassageView: View {
     var canSwitch: Bool
     @Environment(AppSettings.self) private var settings
@@ -94,7 +91,6 @@ private struct PassageMenu: View {
     }
 }
 
-/// Edits the person's own passage in a card styled like the passage it becomes; Done switches to it.
 private struct CustomPassageEditor: View {
     @Environment(AppSettings.self) private var settings
     @Environment(\.dismiss) private var dismiss
@@ -106,7 +102,6 @@ private struct CustomPassageEditor: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 14) {
-                // The card fills the sheet and the placeholder is an overlay, so typing never resizes it.
                 TextEditor(text: $text)
                     .font(.title3)
                     .lineSpacing(6)
@@ -159,8 +154,6 @@ private struct CustomPassageEditor: View {
     }
 }
 
-/// Looks up a catalog string by a key built at runtime. Interpolating inside `LocalizationValue`
-/// would turn the variable part into a format argument.
 func localized(key: String) -> String {
     String(localized: String.LocalizationValue(key))
 }

@@ -1,8 +1,6 @@
 import Observation
 import EuphonaKit
 
-/// The microphone side of a live tool: permission, start and stop, the failure to show, and a feed
-/// that hands each chunk to the tool in order.
 @MainActor @Observable
 final class LiveInput {
     enum State { case idle, preparing, running }
@@ -15,7 +13,6 @@ final class LiveInput {
 
     var isRunning: Bool { state != .idle }
 
-    /// `prepare` runs once before listening (loading a model); `chunk` gets every 16 kHz chunk in order.
     func start(mode: MicrophoneCapture.Mode, prepare: () async throws -> Void = {},
                chunk: @escaping @MainActor ([Float]) async -> Void) async {
         guard state == .idle else { return }

@@ -1,10 +1,3 @@
-"""Common Voice 19 (CC0) through the fsicoli/common_voice_19_0 mirror on Hugging Face.
-
-Mozilla now distributes Common Voice only through Mozilla Data Collective; the mirror keeps the
-same per-split metadata and tar shards. Only the dev and test splits are used: each holds many
-speakers with a few clips each, which is what a speaker-level model needs.
-"""
-
 import csv
 import io
 import sys
@@ -16,7 +9,7 @@ from pathlib import Path
 BASE = "https://huggingface.co/datasets/fsicoli/common_voice_19_0/resolve/main"
 SPLITS = ("dev", "test")
 GENDERS = {"male_masculine": 0, "female_feminine": 1}
-TIMEOUT = 120  # seconds without data
+TIMEOUT = 120
 DATA = Path(__file__).resolve().parents[2] / ".build/voice-model/data/common_voice"
 
 csv.field_size_limit(sys.maxsize)
@@ -42,13 +35,11 @@ def gendered_speakers(language: str) -> dict[int, set[str]]:
 
 
 def clips(language: str, split: str, wanted: set[str]):
-    """Yields (file name, mp3 bytes) for the wanted clips, streaming the split's tar shards."""
     shard = 0
     remaining = set(wanted)
     while remaining:
         url = f"{BASE}/audio/{language}/{split}/{language}_{split}_{shard}.tar"
         try:
-            # A stalled download raises instead of hanging; the caller retries the language.
             response = urllib.request.urlopen(url, timeout=TIMEOUT)
         except urllib.error.HTTPError as error:
             if error.code == 404:

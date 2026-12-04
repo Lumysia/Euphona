@@ -2,7 +2,6 @@ import EuphonaKit
 import SwiftUI
 
 extension Color {
-    /// The page behind grouped lists, for screens that draw their own background under one.
     static var groupedBackground: Color {
         #if os(iOS)
         Color(uiColor: .systemGroupedBackground)
@@ -11,7 +10,6 @@ extension Color {
         #endif
     }
 
-    /// A card on the grouped background: white in light mode, raised gray in dark, like a list's rows.
     static var groupedCell: Color {
         #if os(iOS)
         Color(uiColor: .secondarySystemGroupedBackground)
@@ -29,7 +27,6 @@ extension Color {
         )
     }
 
-    /// A color that follows the system appearance. Nonisolated: the system may resolve it off the main thread.
     nonisolated init(light: UInt32, dark: UInt32) {
         #if os(macOS)
         self.init(nsColor: NSColor(name: nil) { appearance in
@@ -44,8 +41,6 @@ extension Color {
     }
 }
 
-/// The six theme palettes. The palette's color is the app tint; backgrounds and materials stay with
-/// the system.
 extension ThemePaletteID {
     private var tintHex: (light: UInt32, dark: UInt32) {
         switch self {
@@ -59,7 +54,6 @@ extension ThemePaletteID {
     }
 
     var tint: Color { Color(light: tintHex.light, dark: tintHex.dark) }
-    /// The tint deep enough under white symbols in either appearance, for icon tiles.
     var deepTint: Color { Color(hex: tintHex.light) }
 
     var title: LocalizedStringResource {
@@ -74,17 +68,11 @@ extension ThemePaletteID {
     }
 }
 
-/// The voice colors fitted to the theme: each fixed color leans a little toward the theme tint, so pink
-/// still reads as feminine and blue as masculine while every page sits in one family of colors.
-/// Read it from the environment (`\.theme`), set at the root from the chosen palette.
 struct ThemeColors {
-    /// How far each voice color leans toward the tint.
     static let harmony = 0.15
 
     let tint: Color
     let deepTint: Color
-    /// Colors for the score components besides pitch (which stays pink), picked per palette to stay
-    /// clear of its tint.
     let flow: Color
     let ease: Color
     let timbre: Color
@@ -107,11 +95,8 @@ struct ThemeColors {
 
     private func fit(_ color: Color) -> Color { color.mix(with: tint, by: Self.harmony, in: .perceptual) }
 
-    /// How far an icon tile's far corner leans from the deep tint toward the tool's own accent.
     static let tileLean = 0.4
 
-    /// An icon tile's gradient: the theme's deep tint, leaning toward `accent` at the far corner, so
-    /// every tile reads as the theme while each tool keeps a hue of its own.
     func tile(_ accent: Color) -> [Color] {
         [deepTint, deepTint.mix(with: accent, by: Self.tileLean, in: .perceptual)]
     }
@@ -120,7 +105,6 @@ struct ThemeColors {
     var deepPink: Color { fit(VoiceOrb.baseDeepPink) }
     var blue: Color { fit(VoiceOrb.baseBlue) }
     var deepBlue: Color { fit(VoiceOrb.baseDeepBlue) }
-    /// Light fills for feminine and masculine regions.
     var feminineFill: Color { fit(Tokens.feminine) }
     var masculineFill: Color { fit(Tokens.masculine) }
     var feminineInk: Color { fit(Tokens.feminineInk) }
@@ -128,13 +112,10 @@ struct ThemeColors {
     var teal: Color { fit(Tokens.insightTeal) }
     var purple: Color { fit(Tokens.insightPurple) }
 
-    /// The one color for a balance (0 masculine, 1 feminine), mixed in the perceptual space: the orb's
-    /// glow, the ambient page tint and the charts all use it, so a balance looks the same everywhere.
     func balance(_ balance: Double) -> Color {
         blue.mix(with: pink, by: min(max(balance, 0), 1), in: .perceptual)
     }
 
-    /// Pitch above the midpoint in pink, below it in blue, as text and lines.
     func pitch(_ hz: Double) -> Color { hz > Scoring.pitchMidpointHz ? feminineInk : masculineInk }
 }
 
@@ -142,7 +123,6 @@ extension EnvironmentValues {
     @Entry var theme = ThemeColors(.coral)
 }
 
-/// Fixed semantic colors.
 enum Tokens {
     static let feminine = Color(hex: 0xFFB6C1)
     static let feminineContent = Color(hex: 0x3A1F2A)
@@ -155,13 +135,11 @@ enum Tokens {
     static let insightPurple = Color(hex: 0x8B6FD6)
     static let spectrumAxis = Color(hex: 0xB9C2D0)
     static let neutralScore = Color(hex: 0x9CA3AF)
-    // Score bands, readable as text on light and dark backgrounds (deeper in light mode).
     static let scoreLow = Color(light: 0xC23B4C, dark: 0xFF8A96)
     static let scoreLowMid = Color(light: 0xC35A1C, dark: 0xFFA066)
     static let scoreMid = Color(light: 0x8F7100, dark: 0xF2CF55)
     static let scoreHighMid = Color(light: 0x2E8A52, dark: 0x7FD29C)
     static let scoreHigh = Color(light: 0x0F7A70, dark: 0x5ED6C6)
-    /// Pitch above and below the 165 Hz line, as text and lines (the light fills stay `feminine`/`masculine`).
     static let feminineInk = Color(light: 0xC93C76, dark: 0xFF9EC4)
     static let masculineInk = Color(light: 0x3A63D8, dark: 0x8FB0FF)
 }

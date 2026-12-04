@@ -1,5 +1,3 @@
-// Lists the on-screen windows of an app as "<window id> <width>x<height> <title>", for `screencapture -l`.
-// Usage: swift tools/screenshots/mac_windows.swift Euphona
 import CoreGraphics
 import Foundation
 

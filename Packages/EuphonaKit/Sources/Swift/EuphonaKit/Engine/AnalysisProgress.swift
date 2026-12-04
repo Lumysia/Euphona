@@ -1,4 +1,3 @@
-/// What the engine is doing while it analyzes a clip.
 public enum AnalysisStage: Int, Sendable, CaseIterable {
     case detectingSpeech
     case analyzingPitch
@@ -15,7 +14,6 @@ public struct AnalysisProgress: Sendable, Equatable {
     public enum Kind: Sendable {
         case voiceAnalysis, voiceQuality
 
-        /// Rough share of run time per stage; the speaker embeddings dominate an analysis.
         fileprivate var stageWeights: [(stage: AnalysisStage, weight: Double)] {
             switch self {
             case .voiceAnalysis: [
@@ -40,7 +38,6 @@ public struct AnalysisProgress: Sendable, Equatable {
         self.stageFraction = stageFraction
     }
 
-    /// Progress across the whole analysis, weighting each stage by its share of the run time.
     public var overallFraction: Double {
         let weights = kind.stageWeights
         guard let index = weights.firstIndex(where: { $0.stage == stage }) else { return 0 }

@@ -1,13 +1,10 @@
 import SwiftUI
 
-/// A rounded tile in the theme's colors with a white symbol: the face of a tool, a lesson or a step.
 struct IconTile: View {
     @Environment(\.theme) private var theme
     var symbol: String
-    /// The hue the tile leans toward (`ThemeColors.tile`).
     var accent: Color
     var side: CGFloat = 60
-    /// The symbol breathes once when it appears.
     var breathes = false
 
     var body: some View {

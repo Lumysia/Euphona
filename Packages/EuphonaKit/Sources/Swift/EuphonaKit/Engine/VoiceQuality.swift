@@ -1,10 +1,6 @@
 import Accelerate
 import Foundation
 
-/// Voice quality measures, the same algorithms as tools/voice-model/voice_quality.py:
-/// HNR by normalized autocorrelation (Boersma 1993), jitter and shimmer from pitch-guided cycle peaks
-/// (Praat's 1.3x and 1.6x neighbour limits), CPPS after Hillenbrand & Houde (1996), and intensity in dB
-/// re 20 µPa with samples taken as pascals.
 struct VoiceQuality: Sendable {
     static let window = 640
     static let minHz: Float = 75, maxHz: Float = 600, minConfidence: Float = 0.9
@@ -12,7 +8,6 @@ struct VoiceQuality: Sendable {
 
     let samples: [Float]
     let segments: [Range<Int>]
-    /// Voiced pitch per SwiftF0 frame, nil where unvoiced.
     let track: [Float?]
 
     init(samples: [Float], segments: [Range<Int>], pitch: PitchTrack) {
@@ -28,8 +23,6 @@ struct VoiceQuality: Sendable {
     private static func centre(_ frame: Int) -> Double { Double(frame * PitchTrack.hop) + PitchTrack.centreOffset }
 
     private static let hann: [Float] = (0..<window).map { 0.5 - 0.5 * cos(2 * .pi * Float($0 + 1) / Float(window + 1)) }
-
-    // MARK: HNR
 
     struct HNRWindow { var range: Range<Int>; var db: Float? }
 
@@ -62,15 +55,12 @@ struct VoiceQuality: Sendable {
         return out
     }
 
-    /// The first `window` lags of the autocorrelation.
     private func autocorrelation(_ x: [Float], _ fft: RealFFT) -> [Float] {
         let spectrum = fft.forward(x[...])
         let power = zip(spectrum.re, spectrum.im).map { $0 * $0 + $1 * $1 }
         let r = fft.inverse(real: power)
         return Array(r.prefix(Self.window))
     }
-
-    // MARK: Cycles
 
     private func cycles() -> [(periods: [Float], amplitudes: [Float])] {
         let centres = track.indices.map(Self.centre)
@@ -115,7 +105,6 @@ struct VoiceQuality: Sendable {
         return best - x.startIndex
     }
 
-    /// np.interp: linear between points, held at the ends.
     private func interpolate(_ x: Double, _ xs: [Double], _ ys: [Float]) -> Float {
         if x <= xs[0] { return ys[0] }
         if x >= xs[xs.count - 1] { return ys[ys.count - 1] }
@@ -125,7 +114,6 @@ struct VoiceQuality: Sendable {
         return ys[k - 1] + (ys[k] - ys[k - 1]) * t
     }
 
-    /// Local, 3-point and 5-point relative perturbation, pooled over runs.
     static func perturbation(_ series: [[Float]], factor: Float) -> (local: Float, three: Float, five: Float) {
         var local: [Float] = [], three: [Float] = [], five: [Float] = [], all: [Float] = []
         for x in series {
@@ -140,8 +128,6 @@ struct VoiceQuality: Sendable {
         func relative(_ v: [Float]) -> Float { !v.isEmpty && mean > 0 ? vDSP.mean(v) / mean : .nan }
         return (relative(local), relative(three), relative(five))
     }
-
-    // MARK: CPPS
 
     func cpps() -> Float {
         let n = 1024, hop = 160
@@ -175,7 +161,6 @@ struct VoiceQuality: Sendable {
                 for d in -1...1 where (0..<width).contains(k + d) { sum += row[k + d] }
                 return sum / 3
             }
-            // Least-squares line over quefrency bins from 1 ms.
             let qs = (fitStart..<width).map(Double.init), vs = r[fitStart...].map(Double.init)
             let qm = qs.reduce(0, +) / Double(qs.count), vm = vs.reduce(0, +) / Double(vs.count)
             var sxy = 0.0, sxx = 0.0
@@ -187,8 +172,6 @@ struct VoiceQuality: Sendable {
         }
         return vDSP.mean(values)
     }
-
-    // MARK: All measures
 
     func features() -> VoiceQualityFeatures {
         let speechFrames = track.indices.filter { inSpeech(Self.centre($0)) }

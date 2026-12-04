@@ -1,7 +1,6 @@
 import Foundation
 import SwiftData
 
-/// One try of a coach exercise.
 @Model
 public final class CoachAttempt {
     public var date: Date = Date.now
@@ -9,11 +8,8 @@ public final class CoachAttempt {
     public var skillRaw: String?
     public var level: Int = 1
     public var outcomeRaw: String = Outcome.unmeasured.rawValue
-    /// `AttemptMetrics` as JSON.
     public var metricsJSON: Data?
-    /// The voice goal the exercise was set for.
     public var goalRaw: String = VoiceGoal.feminine.rawValue
-    /// The judged measure and the goal it had to reach, both goal-aligned 0...100.
     public var value: Double?
     public var passLine: Double?
 
@@ -39,7 +35,6 @@ public final class CoachAttempt {
     }
 }
 
-/// How the voice felt before a lesson.
 @Model
 public final class VoiceCheckIn {
     public var date: Date = Date.now
@@ -55,7 +50,6 @@ public final class VoiceCheckIn {
     public var summary: CheckInSummary { CheckInSummary(comfort: comfort, pain: pain) }
 }
 
-/// A lesson taken to its end.
 @Model
 public final class CompletedLesson {
     public var date: Date = Date.now
@@ -67,16 +61,12 @@ public final class CompletedLesson {
     }
 }
 
-/// One message of the conversation with the coach: what the learner said, or what the coach said
-/// in reply or after an attempt. Kept so later reviews can build on it.
 @Model
 public final class CoachNote {
     public var date: Date = Date.now
-    /// The exercise an attempt review is about; empty in conversation.
     public var exerciseID: String = ""
     public var text: String = ""
     public var fromLearner: Bool = false
-    /// A plan change the coach suggested with this message; it only happens when the learner confirms.
     public var suggestionKindRaw: String?
     public var suggestionSkillRaw: String?
 
@@ -94,7 +84,6 @@ public final class CoachNote {
     }
 }
 
-/// A `PlanRequest` as stored.
 @Model
 public final class CoachRequest {
     public var date: Date = Date.now

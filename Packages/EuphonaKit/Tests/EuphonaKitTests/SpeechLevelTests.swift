@@ -1,9 +1,7 @@
 import Testing
 @testable import EuphonaKit
 
-/// Measurement-mode input arrives far quieter than Android's; speech counting must not depend on it.
 @Suite(.serialized) struct SpeechLevelTests {
-    /// Runs the live counter the way SpeechCapture does: 100 ms chunks, VAD on each due window.
     static func liveSpeech(_ samples: [Float], normalizes: Bool) throws -> (seconds: Double, gain: Float) {
         let analyzer = try EngineTests.analyzer.get()
         var counter = LiveSpeechCounter(normalizesLevel: normalizes)
@@ -21,7 +19,6 @@ import Testing
     @Test func quietSpeechCountsLikeFullLevelSpeech() async throws {
         let clip = try await TestAudio.load("masculine").samples
         let full = try Self.liveSpeech(clip, normalizes: false).seconds
-        // Measurement-mode speech: the loud end around -44 dBFS, whatever the clip's own level.
         let scale = 0.006 / SpeechLevel.loudLevel(clip)
         let quiet = clip.map { $0 * scale }
         let normalized = try Self.liveSpeech(quiet, normalizes: true)

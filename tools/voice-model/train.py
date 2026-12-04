@@ -1,9 +1,3 @@
-"""Trains the timbre head on the extracted examples, reports how it does on held-out speakers,
-unseen languages and FLEURS, and exports it as ONNX. (Flow and ease have their own scripts: `flow.py`, `train_ease.py`.)
-
-    uv run python train.py
-"""
-
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -21,7 +15,6 @@ torch.manual_seed(0)
 
 
 def balanced_weights(ex: dataset.Examples) -> np.ndarray:
-    """Every language counts the same, and within it every gender."""
     groups = defaultdict(int)
     keys = list(zip(ex.language, ex.gender))
     for k in keys:
@@ -116,7 +109,6 @@ def main() -> None:
     has = ~np.isnan(ex.timbre) & (ex.gender != 2)
     tx, ty, tw = window_rows(ex.subset(train & has), weights[train & has])
     vx, vy, vw = window_rows(ex.subset(val & has), weights[val & has])
-    # Hundreds of thousands of window rows: it needs more than the default epochs to settle.
     timbre = fit(Timbre(), tx, ty, tw, vx, vy, vw, epochs=300)
     for split, sub in evaluation.items():
         report[f"timbre_{split}"] = report_timbre(split, timbre_scores(timbre, sub), sub)

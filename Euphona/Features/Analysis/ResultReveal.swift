@@ -2,18 +2,13 @@ import EuphonaKit
 import StoreKit
 import SwiftUI
 
-/// What a finished analysis shows: the streak, when this analysis extended it, then the reveal (the
-/// orb, the score climbing to its chime, three numbers), then "Full results" moves on to the complete
-/// result in place. Each step leads forward only; closing the analysis returns to where it started.
 struct ResultReveal: View {
     var content: ResultContent
     @State private var streak: Streak?
     @State private var showsFull = false
     @Environment(\.requestReview) private var requestReview
-    /// The app version the review prompt last appeared in.
     @AppStorage("review_prompt_version") private var reviewPromptVersion = ""
 
-    /// `streak` is shown first when non-nil.
     init(content: ResultContent, streak: Streak?) {
         self.content = content
         _streak = State(initialValue: streak)
@@ -81,8 +76,6 @@ struct ResultReveal: View {
         }
     }
 
-    /// A clear improvement is a good moment to ask for a review, at most once per version (the system
-    /// limits it further).
     private func askForReviewIfDeserved() {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         guard let previous = content.previousScore, content.result.composite.finalScore >= previous + Self.reviewImprovement,
@@ -103,7 +96,6 @@ struct ResultReveal: View {
     }
 }
 
-/// The streak, celebrated: the flame, the day count rolling up, and the week filling in today.
 struct StreakCelebration: View {
     var streak: Streak
     var done: () -> Void
@@ -114,8 +106,6 @@ struct StreakCelebration: View {
 
     private var days: Int { counted ? streak.days : max(streak.days - 1, 0) }
 
-    /// "5-day streak" in the language's own plural, with the number drawn large wherever the
-    /// sentence puts it, so the words always agree with the count.
     private var streakLine: AttributedString {
         var line = AttributedString(localized: .todayStreak(days))
         line.font = .title3.weight(.semibold)
@@ -163,7 +153,6 @@ struct StreakCelebration: View {
         .task {
             do { try await Task.sleep(for: .seconds(0.5)) } catch { return }
             withAnimation(reduceMotion ? .default : .spring(response: 0.5, dampingFraction: 0.55)) { counted = true }
-            // Two rising notes for the new day.
             chime.play(step: 7, loudness: 0.6)
             do { try await Task.sleep(for: .seconds(0.14)) } catch { return }
             chime.land(step: 10)
@@ -173,7 +162,6 @@ struct StreakCelebration: View {
     }
 }
 
-/// The last seven days, today last; today's dot fills when the count rolls up.
 private struct WeekRow: View {
     var week: [Bool]
     var todayFilled: Bool

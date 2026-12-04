@@ -41,7 +41,6 @@ struct AnalysisLogicTests {
         let result = sampleResult
         let scores = SegmentScore.segments(of: result)
         #expect(scores.count == 1)
-        // The segment's speaking pitch is the median of its voiced windows (180, 184, 260).
         let expected = EuphonaAnalyzer.score(profile: .feminization, timbreScore: 60, flow: 85, ease: 90, f0Hz: 184)
         #expect(scores[0].score == expected.finalScore)
     }

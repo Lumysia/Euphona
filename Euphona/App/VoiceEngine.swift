@@ -1,8 +1,6 @@
 import Observation
 import EuphonaKit
 
-/// Owns the shared analyzer and rebuilds it when the analyzer settings change.
-/// Streams keep their own analyzer alive, so a rebuild never pulls one out from under them.
 @MainActor @Observable
 final class VoiceEngine {
     @ObservationIgnored private var current: (settings: AnalyzerSettings, task: Task<EuphonaAnalyzer, Error>)?
@@ -15,7 +13,6 @@ final class VoiceEngine {
     }
 }
 
-/// Runs blocking analysis work off the main actor.
 @concurrent
 func offMain<T: Sendable>(_ work: @Sendable () throws -> T) async throws -> T {
     try work()

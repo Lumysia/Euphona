@@ -42,8 +42,6 @@
 - Ease's healthy calibration takes FLEURS embeddings from the training extractor (one window per
   second) while PVQD and the app use a 0.1 s stride; raw strain differs by 0.03–0.07 on the test
   clips, but both should go through one path.
-- `EuphonaResult`'s doc comment puts `f0.windows` on the speech-only timeline; they are on the
-  recording timeline (as `ScoreTimeline` reads them).
 - Flow's syllable counter misses quiet syllables (about 2 % of natural clips measure under 1.5/s)
   and compresses fast speech; a band-filtered detector (Sabu et al. 2021) would sharpen the rate.
 - The result timeline's timbre chip showed "--" on a demo record; check whether timbre windows are

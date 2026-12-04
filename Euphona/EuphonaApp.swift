@@ -35,7 +35,6 @@ struct EuphonaApp: App {
         #endif
 
         #if os(macOS)
-        // On Mac, voice analysis is its own window, centered, like a new recording in QuickTime.
         Window(Text(.feedbackTitle), id: FeedbackView.windowID) {
             NavigationStack { FeedbackView() }
                 .frame(minWidth: 460, minHeight: 560)
@@ -75,8 +74,6 @@ struct EuphonaApp: App {
     }
 }
 
-/// The menu bar on Mac and the keyboard shortcut menu on iPad: File ▸ Analyze Voice (⌘R), and
-/// View ▸ one item per tab (⌘1…).
 private struct AppCommands: Commands {
     @FocusedValue(\.sceneActions) private var actions
     #if os(macOS)
@@ -105,7 +102,6 @@ private struct AppCommands: Commands {
         #endif
     }
 
-    /// On Mac the analysis window opens even when no main window is in front.
     private func analyze() {
         #if os(macOS)
         openWindow(id: AnalysisView.windowID)

@@ -2,11 +2,8 @@ import EuphonaKit
 import SwiftData
 import SwiftUI
 
-/// Voice Quality: about 20 s of speech, checked for clipping, noise and too little voice, then an
-/// estimate of how the voice sounds to listeners, shown next to how it feels to the person.
 struct VoiceQualityView: View {
     static let maximumSeconds = 45.0
-    /// Detected speech, pauses excluded: about 20 s of talking. Analysis starts by itself once reached.
     static let minimumSpeechSeconds = 15.0
 
     enum State { case ready, recording, analyzing(AnalysisProgress?), finished(VoiceQualityEstimate), failed(CaptureFailure) }
@@ -15,7 +12,6 @@ struct VoiceQualityView: View {
     @Environment(VoiceEngine.self) private var engine
     @State private var capture = SpeechCapture(maximumSeconds: maximumSeconds, mode: .measurement)
     @State private var state: State = .ready
-    /// Bumped when the page closes, so a recording or analysis still running is dropped.
     @State private var generation = 0
 
     var body: some View {
@@ -144,7 +140,6 @@ struct VoiceQualityView: View {
     }
 }
 
-/// The voice while recording: recent loudness as bars, and how much usable speech there is so far.
 private struct LiveLevel: View {
     var amplitudes: [Float]
     var speech: Double
@@ -177,7 +172,6 @@ private struct LiveLevel: View {
     }
 }
 
-/// The estimate beside the person's own comfort report, and the measures behind it.
 private struct VoiceQualityResult: View {
     var estimate: VoiceQualityEstimate
     @Environment(\.modelContext) private var modelContext
@@ -235,7 +229,6 @@ private struct VoiceQualityResult: View {
     }
 }
 
-/// Why the recording can't be judged, and what to change.
 private struct RecordingIssues: View {
     var issues: [RecordingCheck.Issue]
 

@@ -1,14 +1,6 @@
 import Foundation
 
-/// Euphona's exercises. The coach (rules or a language model) only ever picks from these, so every
-/// instruction a person gets was written and checked here. `CoachPlan` fits their targets to the
-/// person.
-///
-/// The progression follows common voice-training practice: warm up with semi-occluded vocal tract
-/// work (straw, lip trills, humming), find and hold a target pitch, then move resonance, then
-/// intonation, then carry it into reading and speaking freely.
 public enum ExerciseLibrary {
-    /// `band` gives the pitch band for each level of the pitch skill; the glides are built around it.
     public static func exercises(for goal: VoiceGoal, band: (Int) -> PitchTarget) -> [Exercise] {
         let direction = goal == .feminine ? "bright" : "dark"
         func judged(_ measure: Measure, _ pass: Double, _ close: Double) -> ExerciseGoal {
