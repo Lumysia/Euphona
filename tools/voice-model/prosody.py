@@ -1,9 +1,3 @@
-"""The loudness envelope and the pitch model, measured the way the app measures them.
-
-The envelope (10 ms loudness over the speech segments, smoothed over 50 ms) gives the syllable peaks
-of `flow.py`; the pitch model is the app's SwiftF0 export.
-"""
-
 import numpy as np
 
 from features import SAMPLE_RATE, _session
@@ -17,7 +11,6 @@ class Prosody:
 
     @staticmethod
     def envelope(samples: np.ndarray, segments: list[tuple[int, int]]) -> np.ndarray:
-        """Loudness in dB per 10 ms over the speech segments joined, smoothed over 50 ms."""
         speech = np.concatenate([samples[a:b] for a, b in segments]) if segments else samples[:0]
         frames = len(speech) // ENVELOPE_HOP
         if frames == 0:

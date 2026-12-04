@@ -1,6 +1,5 @@
 import Foundation
 
-/// Merges VAD intervals from overlapping windows, counting their union once.
 public struct SpeechIntervalTracker: Sendable {
     static let mergeEpsilon = 0.001
     private var intervals: [SpeechInterval] = []
@@ -25,14 +24,11 @@ public struct SpeechIntervalTracker: Sendable {
     }
 }
 
-/// Counts speech while recording: every 300 ms, VAD runs over the last 0.9 s of audio and the
-/// intervals found are merged on the recording's timeline.
 public struct LiveSpeechCounter: Sendable {
     public static let sampleRate = 16_000
     public static let stepSamples = sampleRate * 300 / 1000
     public static let windowSamples = Int(Double(sampleRate) * 0.9)
 
-    /// The audio VAD should look at next, and where it starts on the recording's timeline.
     public struct Window: Sendable {
         public var samples: [Float]
         public var startSample: Int
@@ -45,18 +41,15 @@ public struct LiveSpeechCounter: Sendable {
     private let normalizesLevel: Bool
     private var level = SpeechLevel()
 
-    /// `normalizesLevel` scales VAD windows with `SpeechLevel`, for unprocessed (measurement) input.
     public init(normalizesLevel: Bool = false) {
         self.normalizesLevel = normalizesLevel
     }
 
-    /// The gain the recording so far should be played to analysis with.
     public var levelGain: Float { normalizesLevel ? level.gain : 1 }
 
     public var speechSeconds: Double { tracker.totalSeconds }
     public var recordedSeconds: Double { Double(capturedSamples) / Double(Self.sampleRate) }
 
-    /// Appends 16 kHz mono samples and returns the VAD windows that became due.
     public mutating func append(_ samples: [Float]) -> [Window] {
         var due: [Window] = []
         for sample in samples {
@@ -74,14 +67,12 @@ public struct LiveSpeechCounter: Sendable {
         return due
     }
 
-    /// The final window when recording stops, so the tail is counted too.
     public mutating func finalWindow() -> Window? {
         guard !rolling.isEmpty else { return nil }
         if normalizesLevel { level.observe(rolling) }
         return currentWindow()
     }
 
-    /// Adds VAD intervals found in `window` (relative to the window start).
     public mutating func record(_ segments: [SpeechInterval], in window: Window) {
         let start = Double(window.startSample) / Double(Self.sampleRate)
         for segment in segments {

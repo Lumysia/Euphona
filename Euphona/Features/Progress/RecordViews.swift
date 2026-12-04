@@ -2,10 +2,8 @@ import EuphonaKit
 import SwiftData
 import SwiftUI
 
-/// One analysis in a list: a tiny orb, time, length and score.
 struct RecordRow: View {
     var record: AnalysisRecord
-    /// Lists add their own disclosure indicator; custom containers ask for this one.
     var showsChevron = false
 
     var body: some View {
@@ -39,14 +37,12 @@ struct RecordRow: View {
 }
 
 extension AnalysisRecord {
-    /// The analysis this one is compared with (`HistoryStore.previousAnalysis`).
     var previous: AnalysisRecord? {
         guard let modelContext else { return nil }
         return try? HistoryStore(context: modelContext).previousAnalysis(before: date, profile: scoreProfile)
     }
 }
 
-/// A past analysis, shown like a fresh result.
 struct RecordDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(ErrorCenter.self) private var errors
@@ -85,7 +81,6 @@ struct RecordDetailView: View {
                     Label { Text(.dashboardDelete) } icon: { Image(systemName: "trash") }
                 }
                 .help(Text(.dashboardDelete))
-                // Attached to the button so it pops out of it rather than rising from the bottom.
                 .confirmationDialog(Text(.dashboardDeleteRecord), isPresented: $confirmingDelete) {
                     Button(role: .destructive) {
                         errors.attempt(.errorChangeFailed) { try HistoryStore(context: modelContext).delete(record) }

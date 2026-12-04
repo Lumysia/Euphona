@@ -3,7 +3,6 @@ import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A saved recording as a shareable audio file, named after its date.
 struct RecordingFile: Transferable {
     var data: Data
     var date: Date
@@ -17,14 +16,11 @@ struct RecordingFile: Transferable {
 extension AnalysisRecord {
     var recordingFile: RecordingFile? { audio.map { RecordingFile(data: $0, date: date) } }
 
-    /// Share as an image, a PDF or the recording.
     var exportItems: ExportItems {
         ExportItems(content: .analysis(persistentModelID), name: ExportFile.name(date: date), recording: recordingFile)
     }
 }
 
-/// Pin, share and delete for one analysis, the same in every list: a context menu, and on a list
-/// row also swipe actions.
 private struct RecordActions: ViewModifier {
     @Environment(\.modelContext) private var modelContext
     @Environment(ErrorCenter.self) private var errors

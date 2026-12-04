@@ -1,10 +1,3 @@
-"""Window embeddings computed the way the app computes them, with the app's own models.
-
-Audio goes in as 16 kHz mono PCM16, Silero VAD finds speech (Silero's own segmentation algorithm and
-defaults, as SpeechDetector.swift), speech is cut into 1.515 s windows with a 0.1 s stride (shorter
-segments keep their own length), and ECAPA turns each window into a 192-dimension embedding.
-"""
-
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,12 +11,10 @@ STRIDE_SAMPLES = 1600
 BATCH = 8
 EMBEDDING_DIMS = 192
 
-# The app's own models, so the tools measure exactly as the app does.
 MODELS = Path(__file__).resolve().parents[2] / "Packages/EuphonaKit/Sources/Models"
 
 
 def load_audio(path: str | Path) -> np.ndarray:
-    """Any file ffmpeg reads, as float samples quantized to PCM16 like the app's input."""
     raw = subprocess.run(
         ["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(SAMPLE_RATE), "-f", "s16le", "-"],
         check=True, capture_output=True,
@@ -110,8 +101,6 @@ class Embedder:
         return Windows(np.array(starts, int), np.array(lengths, int))
 
     def embed(self, samples: np.ndarray, windows: Windows) -> np.ndarray:
-        """One embedding per window; windows of equal length are batched together (raw waveforms in,
-        the filterbank is inside the model, as `SpeakerEncoder` runs it)."""
         out = np.zeros((len(windows.starts), EMBEDDING_DIMS), np.float32)
         for length in np.unique(windows.lengths):
             indices = np.flatnonzero(windows.lengths == length)
@@ -131,7 +120,5 @@ def l2(x: np.ndarray) -> np.ndarray:
 
 
 def embedding_statistics(embeddings: np.ndarray) -> np.ndarray:
-    """A recording's 384 statistics, as the app's `EmbeddingMath.statistics`: normalized mean of the
-    normalized windows, then their std."""
     normalized = l2(embeddings)
     return np.concatenate([l2(normalized.mean(0)), normalized.std(0)])

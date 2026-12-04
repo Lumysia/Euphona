@@ -2,8 +2,6 @@ import Foundation
 import Observation
 import EuphonaKit
 
-/// Records 16 kHz speech while counting valid speech live and drawing a smoothed amplitude per
-/// 400 samples, for voice analysis and Voice Quality.
 @MainActor @Observable
 final class SpeechCapture {
     static let amplitudeBlock = 400
@@ -13,7 +11,6 @@ final class SpeechCapture {
     private(set) var speechSeconds: Double = 0
     private(set) var amplitudes: [Float] = [0]
     private(set) var isRecording = false
-    /// Live pitch for the orb's color.
     private(set) var pitch = PitchBalance()
 
     @ObservationIgnored private let microphone = MicrophoneCapture()
@@ -31,7 +28,6 @@ final class SpeechCapture {
         self.mode = mode
     }
 
-    /// Starts recording. `onLimit` runs when the maximum length is reached.
     func start(analyzer: EuphonaAnalyzer, onLimit: @escaping @MainActor () -> Void) throws {
         samples = []
         pendingBlock = []
@@ -62,7 +58,6 @@ final class SpeechCapture {
         }
     }
 
-    /// Stops, waits for the last VAD window, and returns the recording.
     func stop() async -> PCMBuffer {
         microphone.stop()
         isRecording = false
@@ -88,12 +83,10 @@ final class SpeechCapture {
         elapsed = min(counter.recordedSeconds, maximumSeconds)
     }
 
-    /// The orb's balance now: the live pitch, eased back to `resting` in pauses.
     func orbBalance(resting: Double) -> Double {
         isRecording ? pitch.balance(at: elapsed, resting: resting) : resting
     }
 
-    /// Realtime F0 at 30 frames/s on every chunk, in order; its clock is the recording's.
     private func startPitchTracking(_ analyzer: EuphonaAnalyzer) {
         pitch = PitchBalance()
         let (chunks, sink) = AsyncStream.makeStream(of: [Float].self)
@@ -107,7 +100,6 @@ final class SpeechCapture {
         }
     }
 
-    /// VAD runs on each window in order, off the main actor, and feeds the merged speech total.
     private func startSpeechCounting(_ analyzer: EuphonaAnalyzer) {
         let (windows, sink) = AsyncStream.makeStream(of: LiveSpeechCounter.Window.self)
         vadWindows = sink

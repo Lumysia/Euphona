@@ -1,8 +1,6 @@
 import AVFAudio
 import Foundation
 
-/// Encodes recordings to AAC for history, so iCloud stores about a quarter of the WAV size.
-/// Analysis always runs on the original PCM.
 public enum AudioEncoder {
     public static let fileExtension = "m4a"
 

@@ -4,20 +4,17 @@ import Synchronization
 
 public struct SpectrumFrame: Sendable {
     public var timestamp: Double
-    /// dBFS per FFT bin (a full-scale sine reads 0 dB), starting at `firstBinIndex`.
     public var magnitudes: [Float]
     public var firstBinIndex: Int
     public var binHz: Float
 }
 
-/// Live spectrum of 16 kHz mono audio: Hann-windowed FFTs every hop, smoothed over time in dB.
 public final class SpectrumStream: Sendable {
     public struct Options: Sendable {
         public var fftSize = 4096
         public var hopSamples = 256
         public var minHz = 40
         public var maxHz = 8000
-        /// Share of the previous frame kept in each new one.
         public var smoothing: Float = 0.35
 
         public init() {}

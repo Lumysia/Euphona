@@ -1,9 +1,6 @@
 import XCTest
 
-/// Every link must open its own screen. Links were once matched to destinations by view position, and a
-/// refreshing list could open the wrong screen (a recent record opened the scoring rules).
 final class NavigationUITests: XCTestCase {
-    /// The package's test clips (FLEURS, CC BY 4.0), seeded as demo analyses by debug builds.
     static let demoAudio = URL(filePath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent()
         .appending(path: "Packages/EuphonaKit/Tests/EuphonaKitTests/Fixtures")
@@ -41,14 +38,11 @@ final class NavigationUITests: XCTestCase {
         open(link(startingWith: "Activity", in: app), expecting: "Activity", in: app)
         open(link(startingWith: "All analyses", in: app), expecting: "All analyses", in: app)
 
-        // Scrolling down minimizes the tab bar; scrolling back up restores it.
         app.swipeDown()
         app.tabBars.buttons["Practice"].tap()
         open(link(startingWith: "Piano", in: app), expecting: "Piano", in: app)
     }
 
-    /// A card or row link, found by its accessibility label, which starts with its title.
-    /// Scrolling the reading passage moves only the passage; the stage and the record button stay put.
     @MainActor
     func testScrollingThePassageKeepsTheLayout() {
         let app = XCUIApplication()

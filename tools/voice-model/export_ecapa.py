@@ -1,13 +1,3 @@
-"""Exports SpeechBrain's ECAPA-TDNN speaker encoder (Apache 2.0), filterbank included, as the app's
-EuphonaECAPA.onnx: raw 16 kHz waveforms [batch, samples] in, 192-dimension embeddings out.
-
-The complex STFT does not export, so it is replaced by an equivalent real convolution; the attentive
-pooling's mask is all ones because every window is used whole. Large weights are stored as FP16 and
-cast back to FP32 when the model loads, halving the file; the output is checked against SpeechBrain.
-
-    uv run python export_ecapa.py
-"""
-
 import math
 from pathlib import Path
 
@@ -34,15 +24,14 @@ w = stft.window.double()
 kernel = torch.cat([(torch.cos(ang) * w), (-torch.sin(ang) * w)]).float()[:, None, :]
 def conv_stft(x):
     x = torch.nn.functional.pad(x[:, None, :], (N // 2, N // 2))
-    y = torch.nn.functional.conv1d(x, kernel, stride=H)          # [B, 2F, T]
+    y = torch.nn.functional.conv1d(x, kernel, stride=H)
     F = N // 2 + 1
-    return torch.stack([y[:, :F], y[:, F:]], -1).transpose(1, 2)  # [B, T, F, 2]
+    return torch.stack([y[:, :F], y[:, F:]], -1).transpose(1, 2)
 ref_stft = stft.forward
 x = torch.randn(2, 24240) * 0.05
 print("stft max diff", float((conv_stft(x) - ref_stft(x)).abs().max()))
 stft.forward = conv_stft
 def asp_forward(self, x, lengths=None):
-    # Every window is used whole, so the mask is all ones; shaped from x so the batch stays dynamic.
     L = x.shape[-1]
     def stats(x, m, dim=2, eps=self.eps):
         mean = (m * x).sum(dim)
@@ -74,7 +63,6 @@ for b, L in [(4, 24240), (1, 9000), (8, 24240)]:
     print(b, L, "max abs diff", float(np.abs(out - ref).max()), "min cos", float(cos.min()))
 
 
-# FP16 storage with casts back to FP32.
 model = onnx.load(str(WORK / "ECAPA-fp32.onnx"))
 graph = model.graph
 initializers, casts = [], []

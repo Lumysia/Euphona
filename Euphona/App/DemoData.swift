@@ -5,14 +5,10 @@ import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Screenshot data for development builds: launch with `-demo_audio <folder of WAVs>` and each file
-/// is analyzed by the engine and saved as a record on a past day. Pass `-demo_screen <name>` to open a screen.
 enum DemoData {
     static var audioFolder: URL? { DemoFile.url(for: "demo_audio") }
     static var screen: String? { UserDefaults.standard.string(forKey: "demo_screen") }
-    /// A message the coach conversation sends once when it opens (`-demo_message <text>`).
     static var message: String? { UserDefaults.standard.string(forKey: "demo_message") }
-    /// A folder every export is written to after seeding (`-demo_export <folder>`), to check the files.
     static var exportFolder: URL? { UserDefaults.standard.string(forKey: "demo_export").map { URL(filePath: $0) } }
 
     @MainActor static func exportIfRequested(context: ModelContext, tint: Color) {
@@ -44,9 +40,6 @@ enum DemoData {
                                                       audioFormat: AudioEncoder.fileExtension) else { continue }
             added.append(record)
         }
-        // Dated in order of score, with steps between the lowest and highest clip, so the demo history
-        // climbs over several weeks the way practice should. The newest analysis is from this morning, or
-        // from yesterday evening before then.
         let sorted = added.sorted { $0.finalScore < $1.finalScore }
         var climb = sorted
         if let low = sorted.first, let high = sorted.last, sorted.count > 1 {
@@ -61,17 +54,14 @@ enum DemoData {
             record.date = calendar.date(byAdding: .day, value: -daysAgo, to: newest)!.addingTimeInterval(-Double(index % 4) * 2700)
         }
         try? context.save()
-        // A short pitch practice on each of the last twelve days, so the streak shows a habit.
         let latestF0 = sorted.last?.speakingF0Hz ?? 200
         for daysAgo in 0..<12 {
             let date = calendar.date(byAdding: .day, value: -daysAgo, to: newest)!.addingTimeInterval(-1800)
             try? store.addPitchSession(meanF0Hz: latestF0 - Double(daysAgo) * 1.5, date: date)
         }
-        // A practice streak of the last two weeks, with a few missed days before it.
         for daysAgo in 0..<40 where daysAgo < 14 || daysAgo % 3 != 1 {
             try? store.recordOpenedDay(calendar.date(byAdding: .day, value: -daysAgo, to: .now)!)
         }
-        // A short conversation with the coach, ending in a quick reply.
         let hour = { (hours: Double) in Date.now.addingTimeInterval(-hours * 3600) }
         try? store.addNote(String(localized: .coachReviewPassed("72 %", "60 %")), exerciseID: "pitch_hold", date: hour(26))
         try? store.addNote("Can we spend more time on resonance? Pitch feels fine now.", fromLearner: true, date: hour(3))
@@ -82,10 +72,6 @@ enum DemoData {
 
     private static let climbSteps = 12
 
-    /// A summary-only analysis part of the way (`t`, 0...1) from `low` to `high`, eased so early
-    /// practice gains the most, with a small wobble so the line looks like real practice, and always
-    /// short of `high`, so the real analysis stays the latest step up. It has no
-    /// stored result, so rescoring at launch keeps its numbers.
     private static func step(from low: AnalysisRecord, to high: AnalysisRecord, at t: Double) -> AnalysisRecord? {
         guard let base = low.result else { return nil }
         let eased = min(0.95, max(0, 1 - pow(1 - t, 1.6) + sin(t * 23) * 0.035))
@@ -102,13 +88,11 @@ enum DemoData {
     }
 }
 
-/// A screen opened directly for screenshots.
 struct DemoScreen: Identifiable {
     let name: String
     var id: String { name }
 
     @MainActor @ViewBuilder var view: some View {
-        // A lesson brings its own navigation stack: "lesson" starts at the check-in, "lesson-intro" after it.
         if name.hasPrefix("lesson") {
             LessonView(session: LessonSession(goal: .feminine, analyses: [], attempts: [], requests: .none,
                                               checkIn: name == "lesson" ? nil : CheckInSummary(comfort: 4, pain: false)))
@@ -133,7 +117,6 @@ struct DemoScreen: Identifiable {
                 case "feedback": FeedbackView()
                 case "history": HistoryListView()
                 case "controls":
-                    // Both states of the record button, which needs a microphone to see otherwise.
                     VStack(spacing: 40) {
                         CaptureButton(isRecording: false, isEnabled: true) {}
                         CaptureButton(isRecording: true, isEnabled: true) {}

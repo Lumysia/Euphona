@@ -3,12 +3,10 @@ import Observation
 import EuphonaKit
 import SwiftData
 
-/// What a finished analysis shows.
 struct AnalysisOutcome {
     var result: EuphonaResult
     var recordID: PersistentIdentifier?
     var audio: PCMBuffer
-    /// The AAC encoding kept in history, for playback.
     var audioData: Data?
     var waveform: [Float]
     var timeline: ScoreTimeline
@@ -18,7 +16,6 @@ struct AnalysisOutcome {
     var previousRecording: PreviousRecording?
 }
 
-/// The recording a result is compared with, for listening back.
 struct PreviousRecording {
     var audio: Data
     var date: Date
@@ -32,7 +29,6 @@ struct PreviousRecording {
     }
 }
 
-/// The metrics of the analysis before this one, for comparison.
 struct PreviousMetrics: Hashable {
     var timbreScore: Double
     var flowScore: Double
@@ -47,7 +43,6 @@ struct PreviousMetrics: Hashable {
     }
 }
 
-/// Records, analyzes and saves a voice analysis.
 @MainActor @Observable
 final class RecordSession {
     static let maximumSeconds = 60.0
@@ -59,7 +54,6 @@ final class RecordSession {
         case failed(CaptureFailure)
     }
 
-    /// What a recording needs from the app.
     struct Dependencies {
         var engine: VoiceEngine
         var settings: AppSettings
@@ -70,7 +64,6 @@ final class RecordSession {
     private(set) var state: State = .ready
     let capture = SpeechCapture(maximumSeconds: maximumSeconds, mode: .voice)
     @ObservationIgnored private var dependencies: Dependencies?
-    /// Bumped by `cancel()`, so an analysis still running when the page closes is dropped, not saved.
     @ObservationIgnored private var generation = 0
 
     var isBusy: Bool {
@@ -109,8 +102,6 @@ final class RecordSession {
         await analyze(audio, dependencies)
     }
 
-    /// Analyzes the start of an audio or video file (up to `maximumSeconds`) the way a recording is
-    /// analyzed and saved.
     func analyze(file url: URL, _ dependencies: Dependencies) async {
         guard !isBusy else { return }
         self.dependencies = dependencies
@@ -130,7 +121,6 @@ final class RecordSession {
         await analyze(audio, dependencies)
     }
 
-    /// Abandons a recording or an analysis in progress; nothing is saved.
     func cancel() async {
         generation += 1
         if case .recording = state { _ = await capture.stop() }
@@ -156,7 +146,6 @@ final class RecordSession {
                 }
             }
             guard generation == self.generation else { return }
-            // A recording is checked while it runs; a file only here.
             guard result.speech.seconds >= Self.minimumSpeechSeconds else {
                 state = .failed(.tooLittleSpeech)
                 return

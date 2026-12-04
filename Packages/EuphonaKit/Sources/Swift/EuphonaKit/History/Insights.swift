@@ -1,6 +1,5 @@
 import Foundation
 
-/// A value-type snapshot of one analysis, so dashboard math can run anywhere and be tested.
 public struct AnalysisSample: Sendable, Equatable {
     public var date: Date
     public var finalScore: Double
@@ -30,7 +29,6 @@ public struct AnalysisSample: Sendable, Equatable {
 public enum InsightRange: Int, CaseIterable, Sendable {
     case week = 7, month = 30, quarter = 90, all = 0
 
-    /// Today plus the previous `days - 1` calendar days; `nil` for all time.
     public func start(now: Date, calendar: Calendar) -> Date? {
         guard self != .all else { return nil }
         return calendar.date(byAdding: .day, value: 1 - rawValue, to: calendar.startOfDay(for: now))
@@ -59,9 +57,7 @@ public enum InsightMetric: CaseIterable, Sendable {
     public var isHertz: Bool { self == .pitch || self == .variation }
 }
 
-/// Progress dashboard math.
 public enum Insights {
-    /// The best analysis of each day (highest overall score, the later one on a tie), oldest first.
     public static func dailyBest(_ samples: [AnalysisSample], calendar: Calendar) -> [AnalysisSample] {
         Dictionary(grouping: samples) { calendar.startOfDay(for: $0.date) }
             .values
@@ -71,29 +67,24 @@ public enum Insights {
             .sorted { $0.date < $1.date }
     }
 
-    /// The latest value and the mean of the earlier ones.
     public static func latestAndBaseline(_ values: [Double]) -> (latest: Double?, baseline: Double?) {
         guard let latest = values.last else { return (nil, nil) }
         let earlier = values.dropLast()
         return (latest, earlier.isEmpty ? nil : earlier.reduce(0, +) / Double(earlier.count))
     }
 
-    /// Percent change against the baseline; `nil` when it can't be computed or is under 0.5 %.
     public static func percentChange(_ current: Double?, from baseline: Double?) -> Double? {
         guard let current, let baseline, current.isFinite, baseline.isFinite, baseline != 0 else { return nil }
         let change = (current - baseline) / abs(baseline) * 100
         return abs(change) < 0.5 ? nil : change
     }
 
-    /// The average pitch baseline: every pitch session plus every analysis with a pitch, each counted once,
-    /// after the last reset.
     public static func averageF0(analyses: [AnalysisSample], sessions: [(date: Date, meanF0Hz: Double)], after reset: Date?) -> Double? {
         let values = analyses.filter { reset.map($0.date.isAfter) ?? true }.compactMap(\.speakingF0Hz)
             + sessions.filter { reset.map($0.date.isAfter) ?? true }.map(\.meanF0Hz)
         return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
     }
 
-    /// Consecutive days, ending today (or yesterday if today has no entry yet), that appear in `days`.
     public static func streak(days: Set<Date>, now: Date, calendar: Calendar) -> Int {
         var day = calendar.startOfDay(for: now)
         if !days.contains(day) { day = calendar.date(byAdding: .day, value: -1, to: day)! }
@@ -105,7 +96,6 @@ public enum Insights {
         return count
     }
 
-    /// Chart range for pitch metrics: the data padded by 20 % (at least 1 Hz), never below 0.
     public static func hertzRange(_ values: [Double]) -> ClosedRange<Double> {
         guard let low = values.min(), let high = values.max() else { return 0...1 }
         let pad = max((high - low) * 0.2, 1)

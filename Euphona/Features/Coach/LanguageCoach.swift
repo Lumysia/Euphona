@@ -3,15 +3,9 @@ import FoundationModels
 import EuphonaKit
 import Synchronization
 
-/// Reviews attempts with Apple's language models, on the device or in Private Cloud Compute. It can
-/// look things up through read-only tools (at most `toolCallLimit` calls), says what it thinks in the
-/// app's language, and proposes the next step; `WrittenCoach.bounded` keeps that step within what
-/// the outcome allows, and the planner turns it into an exercise from the library. Any failure falls
-/// back to the written coach.
 enum LanguageCoach {
     nonisolated static let toolCallLimit = 5
 
-    /// Whether the chosen model can review right now, in the app's language.
     static func isAvailable(_ choice: CoachModelChoice) -> Bool {
         guard SystemLanguageModel.default.supportsLocale() else { return false }
         switch choice {
@@ -23,7 +17,6 @@ enum LanguageCoach {
         }
     }
 
-    /// What the tools can tell the model, gathered on the main actor before the session starts.
     struct Snapshot: Sendable {
         var recentAttempts: String
         var skillProgress: String
@@ -43,7 +36,6 @@ enum LanguageCoach {
         }
     }
 
-    /// A session with the chosen model, or nil when it can't be used.
     static func session(_ choice: CoachModelChoice, tools: [any Tool], instructions: String) -> LanguageModelSession? {
         guard isAvailable(choice) else { return nil }
         switch choice {
@@ -55,7 +47,6 @@ enum LanguageCoach {
         }
     }
 
-    /// The read-only tools, all reading one snapshot.
     static func lookUps(_ snapshot: Snapshot, calls: CallCounter) -> [any Tool] {
         [
             LookUp(name: "recentAttempts", description: "The learner's latest coach exercise attempts and how they went.", text: snapshot.recentAttempts, calls: calls),
@@ -122,7 +113,6 @@ private enum Next {
     }
 }
 
-/// Tool calls made toward one answer, shared by the session's tools.
 nonisolated final class CallCounter: Sendable {
     private let count = Mutex(0)
 
@@ -130,7 +120,6 @@ nonisolated final class CallCounter: Sendable {
     func reset() { count.withLock { $0 = 0 } }
 }
 
-/// A read-only tool returning prepared text, counting calls toward the session's limit.
 private struct LookUp: Tool {
     let name: String
     let description: String

@@ -15,7 +15,6 @@ struct InsightsTests {
         let three = Streak(activity: [day(0), day(1), day(1), day(2), day(4)], today: now, calendar: calendar)
         #expect(three.days == 3 && three.activeToday)
         #expect(three.week == [false, false, true, false, true, true, true])
-        // Nothing yet today: yesterday's streak still stands.
         let pending = Streak(activity: [day(1), day(2)], today: now, calendar: calendar)
         #expect(pending.days == 2 && !pending.activeToday)
         #expect(Streak(activity: [day(2)], today: now, calendar: calendar).days == 0)

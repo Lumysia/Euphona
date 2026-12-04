@@ -1,5 +1,3 @@
-// Renders Euphona's app icon: the voice orb, pink and blue folding into each other.
-// Usage: swift tools/icon/render_icon.swift   (writes into Euphona/Assets.xcassets/AppIcon.appiconset)
 import AppKit
 import SwiftUI
 
@@ -10,8 +8,6 @@ let deepPink = Color(red: 0.91, green: 0.33, blue: 0.50)
 let blue = Color(red: 0.44, green: 0.61, blue: 1.00)
 let deepBlue = Color(red: 0.24, green: 0.37, blue: 0.85)
 
-/// The orb: a 3×3 mesh with pink sweeping in from the upper left and blue from the lower right,
-/// a soft specular highlight and a thin bright rim.
 struct Orb: View {
     var variant: Variant
 
@@ -45,7 +41,6 @@ struct Orb: View {
     }
 }
 
-/// The square artwork: background, halo and orb.
 struct Artwork: View {
     var variant: Variant
     var size: CGFloat
@@ -62,12 +57,10 @@ struct Artwork: View {
             case .tinted:
                 Color.black
             }
-            // The halo, tinted by the orb's own colors.
             Circle()
                 .fill(RadialGradient(colors: [halo.opacity(variant == .dark ? 0.55 : 0.4), halo.opacity(0)],
                                      center: .center, startRadius: size * 0.2, endRadius: size * 0.48))
                 .frame(width: size, height: size)
-            // The listening ring from the recording screen.
             Circle()
                 .strokeBorder(AngularGradient(colors: ringColors, center: .center), lineWidth: size * 0.012)
                 .frame(width: size * 0.76, height: size * 0.76)
@@ -89,7 +82,6 @@ struct Artwork: View {
     }
 }
 
-/// macOS 26 icons carry their own rounded square: an 824-point body on a 1024 canvas with a soft shadow.
 struct MacIcon: View {
     var size: CGFloat
 
@@ -110,7 +102,6 @@ func png(_ view: some View, size: CGFloat, opaque: Bool) -> Data {
     renderer.scale = 1
     renderer.isOpaque = opaque
     guard let image = renderer.cgImage else { fatalError("render failed") }
-    // App Store icons for iOS must not have an alpha channel.
     let info: CGImageAlphaInfo = opaque ? .noneSkipLast : .premultipliedLast
     let context = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: 0,
                             space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: info.rawValue)!

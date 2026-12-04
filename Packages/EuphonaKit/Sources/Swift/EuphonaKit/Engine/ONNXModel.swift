@@ -2,7 +2,6 @@ import CEuphonaApple
 import Foundation
 import Synchronization
 
-/// A float tensor: row-major values and their shape.
 struct Tensor: Sendable {
     var values: [Float]
     var shape: [Int]
@@ -18,7 +17,6 @@ struct EngineError: Error, CustomStringConvertible {
     var description: String
 }
 
-/// One bundled ONNX model. Runs are serialized; ONNX Runtime sessions are not run concurrently here.
 final class ONNXModel: Sendable {
     private let pointer: Mutex<OpaquePointer>
 
@@ -46,7 +44,6 @@ final class ONNXModel: Sendable {
         try pointer.withLock { model in
             var message = [CChar](repeating: 0, count: 512)
             var results = [pa_tensor_out](repeating: pa_tensor_out(), count: outputs.count)
-            // Keep every buffer alive and pinned for the call.
             let names = inputs.map { strdup($0.0)! } + outputs.map { strdup($0)! }
             defer { names.forEach { free($0) } }
             var shapes: [[Int64]] = []
@@ -75,7 +72,6 @@ final class ONNXModel: Sendable {
         }
     }
 
-    /// Pins the input buffers and builds the native descriptors pointing into them.
     private func withPinned<R>(_ inputs: [Input], _ shapes: [[Int64]], _ scalars: [Int64],
                                _ body: (inout [pa_tensor_in]) throws -> R) throws -> R {
         var native = [pa_tensor_in](repeating: pa_tensor_in(), count: inputs.count)

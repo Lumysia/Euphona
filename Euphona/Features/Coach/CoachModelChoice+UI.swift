@@ -2,12 +2,10 @@ import EuphonaKit
 import SwiftUI
 
 extension CoachModelChoice {
-    /// The choices this device can use: Private Cloud Compute only where the system has it.
     static var offered: [CoachModelChoice] {
         allCases.filter { $0 != .privateCloud || LanguageCoach.isAvailable(.privateCloud) }
     }
 
-    /// On the device when Apple Intelligence is ready there, otherwise the built-in coach.
     static var recommended: CoachModelChoice { LanguageCoach.isAvailable(.onDevice) ? .onDevice : .off }
 
     var title: LocalizedStringResource {
@@ -27,7 +25,6 @@ extension CoachModelChoice {
     }
 }
 
-/// The coach's model in Settings, with a note when the chosen one cannot run here.
 struct CoachModelSection: View {
     @Environment(AppSettings.self) private var settings
 

@@ -1,15 +1,3 @@
-"""Voice quality measures, the same algorithms as the app's VoiceQuality.swift.
-
-- Intensity: 10 ms frames inside speech, dB re 20 µPa with samples taken as pascals (Praat's convention).
-- Pitch statistics over voiced SwiftF0 frames inside speech.
-- HNR: normalized autocorrelation of 40 ms Hann windows divided by the window's own (Boersma 1993),
-  on a 40 ms grid where the window centre is voiced.
-- Jitter and shimmer: glottal cycles found by peak picking guided by the pitch track, within voiced
-  runs; neighbours differing by more than 1.3x (periods) or 1.6x (amplitudes) are skipped, as in Praat.
-- CPPS: cepstral peak prominence of 40 ms frames every 10 ms, smoothed over 7 frames and 3 quefrency
-  bins, peak between 1/600 and 1/60 s, above a line fitted from 1 ms (Hillenbrand & Houde 1996).
-"""
-
 import numpy as np
 
 from features import SAMPLE_RATE
@@ -35,7 +23,6 @@ def voiced_track(hz, confidence):
 
 
 def hnr_windows(samples, segments, track):
-    """(start, end, hnr) on a 40 ms grid, hnr NaN where the centre is unvoiced or outside speech."""
     hann = np.hanning(WINDOW + 2)[1:-1]
     rw = np.fft.irfft(np.abs(np.fft.rfft(hann, FFT)) ** 2)[:WINDOW]
     rw = rw / rw[0]
@@ -58,7 +45,6 @@ def hnr_windows(samples, segments, track):
 
 
 def cycles(samples, segments, track):
-    """Periods (s) and peak amplitudes per voiced run."""
     centres = np.arange(len(track)) * F0_HOP + F0_CENTRE
     voiced = ~np.isnan(track) & in_speech(centres, segments)
     runs, i = [], 0
@@ -99,7 +85,6 @@ def cycles(samples, segments, track):
 
 
 def perturbation(series, factor=1.3):
-    """local, 3-point and 5-point relative perturbation, pooled over runs."""
     local, p3, p5, means = [], [], [], []
     for x in series:
         ok_pair = np.maximum(x[1:], x[:-1]) / np.maximum(np.minimum(x[1:], x[:-1]), 1e-12) <= factor

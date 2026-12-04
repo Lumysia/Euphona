@@ -3,7 +3,6 @@ import EuphonaKit
 import SwiftData
 import SwiftUI
 
-/// Home: the latest result as the orb, the streak, the trend, and recent analyses.
 struct TodayView: View {
     @Environment(\.startAnalysis) private var startAnalysis
     @Query(sort: \AnalysisRecord.date, order: .reverse) private var records: [AnalysisRecord]
@@ -33,7 +32,6 @@ struct TodayView: View {
         }
     }
 
-    /// Days in a row with an analysis or a pitch session.
     private var streak: Int {
         let calendar = Calendar.current
         let days = records.map(\.date) + sessions.map(\.date)
@@ -57,8 +55,6 @@ struct TodayView: View {
     }
 }
 
-/// The newest analysis as the orb with its score; tapping it starts a new analysis (the recent list
-/// opens past records).
 private struct LatestHero: View {
     var record: AnalysisRecord
     @Environment(\.orbScale) private var orbScale
@@ -109,7 +105,6 @@ private struct FirstRunHero: View {
     }
 }
 
-/// A short list of the latest analyses.
 struct RecentSection: View {
     var records: [AnalysisRecord]
 
@@ -132,7 +127,6 @@ struct RecentSection: View {
     }
 }
 
-/// The practice streak: pops in, the flame flickers every few seconds, and the count rolls when it grows.
 private struct StreakBadge: View {
     var days: Int
     @State private var shown = false

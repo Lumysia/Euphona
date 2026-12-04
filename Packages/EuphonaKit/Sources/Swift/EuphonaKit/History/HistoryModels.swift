@@ -1,10 +1,6 @@
 import Foundation
 import SwiftData
 
-// CloudKit mirrors these models, so every attribute has a default, nothing is unique, and large blobs
-// use external storage (synced as assets).
-
-/// One voice analysis, with its audio and full result.
 @Model
 public final class AnalysisRecord {
     public var date: Date = Date.now
@@ -19,7 +15,6 @@ public final class AnalysisRecord {
     public var scoreProfileRaw: String = ScoreProfile.feminization.rawValue
     @Attribute(.externalStorage) public var resultJSON: Data?
     @Attribute(.externalStorage) public var audio: Data?
-    /// File extension of `audio`, e.g. "m4a".
     public var audioFormat: String?
 
     public init(result: EuphonaResult, date: Date = .now, audio: Data?, audioFormat: String?) {
@@ -29,7 +24,6 @@ public final class AnalysisRecord {
         refresh(from: result)
     }
 
-    /// Stores `result` and every value derived from it. Returns whether any of them changed.
     @discardableResult
     public func refresh(from result: EuphonaResult) -> Bool {
         let before = (finalScore, timbreScore, flowScore, easeScore, speakingF0Hz, f0VariationHz)
@@ -46,13 +40,11 @@ public final class AnalysisRecord {
     }
 
     public var scoreProfile: ScoreProfile { ScoreProfile(rawValue: scoreProfileRaw) ?? .feminization }
-    /// The timbre score toward this analysis's goal, the way its overall score counts it.
     public var alignedTimbreScore: Double { Scoring.alignedTimbre(timbreScore, profile: scoreProfile) }
 
     public var result: EuphonaResult? { resultJSON.flatMap { try? EuphonaResult(json: $0) } }
 }
 
-/// The mean pitch of one realtime pitch session.
 @Model
 public final class PitchSession {
     public var date: Date = Date.now
@@ -64,7 +56,6 @@ public final class PitchSession {
     }
 }
 
-/// A day the app was opened, for the activity calendar. Devices may add the same day; readers dedupe.
 @Model
 public final class OpenedDay {
     public var day: Date = Date.now
@@ -72,7 +63,6 @@ public final class OpenedDay {
     public init(day: Date) { self.day = day }
 }
 
-/// When the person last reset their average pitch. The latest one across devices applies.
 @Model
 public final class AverageF0Reset {
     public var date: Date = Date.now
@@ -85,6 +75,5 @@ public enum HistorySchema {
         AnalysisRecord.self, PitchSession.self, OpenedDay.self, AverageF0Reset.self,
         CoachAttempt.self, VoiceCheckIn.self, CoachNote.self, CompletedLesson.self, CoachRequest.self,
     ]
-    /// At most this many analyses and pitch sessions are kept.
     public static let maximumEntries = 100
 }

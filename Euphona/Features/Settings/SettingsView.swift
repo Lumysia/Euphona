@@ -2,7 +2,6 @@ import EuphonaKit
 import SwiftData
 import SwiftUI
 
-/// Settings: a list with pushed pages on iPhone and iPad, the standard tabbed Settings window on Mac.
 struct SettingsView: View {
     @Environment(ErrorCenter.self) private var errors
     enum Page: String { case general, advanced, about }
@@ -10,7 +9,6 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var page = Self.initialPage
 
-    /// Debug builds accept `-demo_settings_tab <page>` so screenshots can open any page.
     private static var initialPage: Page {
         #if DEBUG
         UserDefaults.standard.string(forKey: "demo_settings_tab").flatMap(Page.init) ?? .general
@@ -22,7 +20,6 @@ struct SettingsView: View {
     var body: some View {
         #if os(macOS)
         TabView(selection: $page) {
-            // Each page sizes the window to its content, the way Mac Settings windows resize between tabs.
             Tab(value: .general) { GeneralSettings().frame(height: 380) } label: { Label { Text(.settingsGeneral) } icon: { Image(systemName: "gearshape") } }
             Tab(value: .advanced) { AdvancedSettings().frame(height: 620) } label: { Label { Text(.settingsAdvanced) } icon: { Image(systemName: "slider.horizontal.3") } }
             Tab(value: .about) { AboutView().frame(height: 560) } label: { Label { Text(.settingsAbout) } icon: { Image(systemName: "info.circle") } }
@@ -42,7 +39,6 @@ struct SettingsView: View {
     }
 }
 
-/// Voice goal, theme and erasing; on iPhone and iPad also the links to the other pages.
 private struct GeneralSettings: View {
     @Environment(AppSettings.self) private var settings
     @Environment(ErrorCenter.self) private var errors
@@ -54,7 +50,6 @@ private struct GeneralSettings: View {
         @Bindable var settings = settings
         Form {
             #if os(macOS)
-            // Mac forms put the label on the left and stack the radio buttons on the right.
             Section {
                 Picker(selection: $settings.voiceGoal) {
                     ForEach(VoiceGoal.allCases, id: \.self) { goal in
@@ -121,7 +116,6 @@ private struct GeneralSettings: View {
         .sensoryFeedback(.selection, trigger: settings.voiceGoal)
     }
 
-    /// A destructive row on iPhone and iPad; a right-aligned push button on Mac.
     @ViewBuilder private var eraseButton: some View {
         let button = Button(role: .destructive) { confirmingErase = true } label: { Text(.settingsEraseAll) }
             .confirmationDialog(Text(.settingsEraseAll), isPresented: $confirmingErase) {
@@ -139,7 +133,6 @@ private struct GeneralSettings: View {
         #endif
     }
 
-    /// Deletes all history (here and in iCloud) and every setting; the app returns to onboarding.
     private func eraseEverything() {
         errors.attempt(.errorEraseFailed) { try HistoryStore(context: modelContext).deleteEverything() }
         settings.reset()
@@ -188,7 +181,6 @@ struct AdvancedSettings: View {
                 slider(.settingsF0Confidence, value: $settings.analyzer.minConfidence, in: AnalyzerSettings.confidenceRange, step: 0.01) {
                     Text(.settingsF0Ratio($0))
                 }
-                // Right means a shorter silence breaks the trace.
                 slider(.settingsF0Gap, value: Binding(
                     get: { Float(AppSettings.gapRange.upperBound + AppSettings.gapRange.lowerBound - settings.gapThresholdMs) },
                     set: { settings.gapThresholdMs = AppSettings.gapRange.upperBound + AppSettings.gapRange.lowerBound - Int($0) }
@@ -231,7 +223,6 @@ struct AdvancedSettings: View {
 
     private func slider(_ title: LocalizedStringResource, value: Binding<Float>, in range: ClosedRange<Float>, step: Float,
                         label: @escaping (Float) -> Text) -> some View {
-        // No `step:` on the slider itself: it would draw a tick mark per step. The binding snaps instead.
         let snapped = Binding<Float>(get: { value.wrappedValue }, set: { value.wrappedValue = ($0 / step).rounded() * step })
         return VStack(alignment: .leading) {
             LabeledContent { label(value.wrappedValue).monospacedDigit() } label: { Text(title) }

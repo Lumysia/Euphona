@@ -1,7 +1,6 @@
 import Foundation
 import Observation
 
-/// The voice the person is training towards. Decides the score profile.
 public enum VoiceGoal: String, CaseIterable, Sendable, Codable {
     case masculine
     case feminine
@@ -22,7 +21,6 @@ public enum PitchChartStyle: String, CaseIterable, Sendable {
     case curve, dots
 }
 
-/// Which language model reviews coach attempts; `off` uses the written coach only.
 public enum CoachModelChoice: String, CaseIterable, Sendable {
     case onDevice, privateCloud, off
 }
@@ -31,7 +29,6 @@ public enum PassageSource: String, CaseIterable, Sendable {
     case official, custom
 }
 
-/// Device-local preferences.
 @MainActor @Observable
 public final class AppSettings {
     public static let onboardingVersion = 4
@@ -52,9 +49,7 @@ public final class AppSettings {
     public var gapThresholdMs: Int { didSet { store(gapThresholdMs, .gap) } }
     public var f0SampleRate: Int { didSet { store(f0SampleRate, .f0Rate) } }
     public var analyzer: AnalyzerSettings { didSet { storeAnalyzer() } }
-    /// History is kept in the user's private iCloud database; off keeps it on this device only.
     public var syncsWithICloud: Bool { didSet { store(syncsWithICloud, .iCloudSync) } }
-    /// Live pitch shows the voice goal's typical band.
     public var showsPitchTarget: Bool { didSet { store(showsPitchTarget, .pitchTarget) } }
     public var coachModel: CoachModelChoice { didSet { store(coachModel.rawValue, .coachModel) } }
 
@@ -87,7 +82,6 @@ public final class AppSettings {
 
     public func resetAnalyzer() { analyzer = .standard }
 
-    /// Clamps analyzer settings to their ranges, keeping the F0 limits apart.
     public static func validated(_ settings: AnalyzerSettings) -> AnalyzerSettings {
         let range = AnalyzerSettings.f0Range
         let gap = AnalyzerSettings.minimumF0Span
@@ -99,7 +93,6 @@ public final class AppSettings {
         return result
     }
 
-    /// Forgets every setting (onboarding included) and returns to the defaults (which are then stored).
     public func reset() {
         for key in Key.allCases { defaults.removeObject(forKey: key.rawValue) }
         let fresh = AppSettings(defaults: defaults)

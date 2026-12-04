@@ -1,9 +1,6 @@
 import EuphonaKit
 import SwiftUI
 
-/// The listening experience shared by voice analysis and voice health: the orb breathes with the voice,
-/// a ring of 72 amplitude bars surrounds it, and a thin ring fills with valid speech (or, while
-/// analyzing, with progress).
 struct CaptureStage: View {
     enum Phase: Equatable {
         case idle
@@ -16,12 +13,9 @@ struct CaptureStage: View {
     var phase: Phase
     var requiredSpeechSeconds: Double
     var amplitudes: [Float]
-    /// The orb's resting balance, e.g. the latest score.
     var balance: Double
     var idleTitle: LocalizedStringResource
     var idleSubtitle: LocalizedStringResource
-    /// The waveform's outer size on iPhone; the rings and orb scale with it, and larger windows scale
-    /// all of it by `orbScale`.
     var baseDiameter: CGFloat = 300
     @Environment(\.orbScale) private var orbScale
 
@@ -101,8 +95,6 @@ struct CaptureStage: View {
 
 }
 
-/// The record control: a round glass button that flows into a "Stop and analyze" capsule while
-/// recording and back again, one glass shape morphing between the two.
 struct CaptureButton: View {
     var isRecording: Bool
     var isEnabled: Bool
@@ -142,7 +134,6 @@ struct CaptureButton: View {
     }
 }
 
-/// The newest 72 smoothed amplitudes as bars radiating from the orb.
 struct RadialWaveform: View {
     var amplitudes: [Float]
 

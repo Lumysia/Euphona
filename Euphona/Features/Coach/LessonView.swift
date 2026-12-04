@@ -2,7 +2,6 @@ import EuphonaKit
 import SwiftData
 import SwiftUI
 
-/// A lesson, one step at a time. Full screen on iPhone and iPad, a sheet on Mac.
 struct LessonView: View {
     @State var session: LessonSession
     @Environment(AppSettings.self) private var settings
@@ -13,7 +12,6 @@ struct LessonView: View {
     @Query(sort: \CoachNote.date, order: .reverse) private var notes: [CoachNote]
     @Query(sort: \AnalysisRecord.date, order: .reverse) private var records: [AnalysisRecord]
     @Query(sort: \CompletedLesson.date) private var lessons: [CompletedLesson]
-    /// Shown before the summary when finishing this lesson extended the streak.
     @State private var streak: Streak?
 
     var body: some View {
@@ -61,11 +59,9 @@ struct LessonView: View {
         .errorAlerts(errors)
     }
 
-    /// Records the finished lesson; the day's first practice celebrates the streak first.
     private func complete() {
         let now = Date.now
         let activity = records.map(\.date) + lessons.map(\.date) + [now]
-        // Analyses recorded during the lesson are part of it, so it counts from its start.
         if Streak.extends(at: session.started, activity: activity) { streak = Streak(activity: activity) }
         errors.attempt(.errorChangeFailed) { try HistoryStore(context: modelContext).completeLesson(goal: session.goal, date: now) }
     }
@@ -82,7 +78,6 @@ struct LessonView: View {
         }
     }
 
-    /// Tells the coach how the lesson feels; the lesson follows at once.
     private func tell(_ reply: QuickReply) {
         let store = HistoryStore(context: modelContext)
         errors.attempt(.errorChangeFailed) {
@@ -92,7 +87,6 @@ struct LessonView: View {
     }
 }
 
-/// "Step 2 of 4" with a thin bar.
 private struct StepProgress: View {
     var step: Int
     var count: Int
@@ -108,7 +102,6 @@ private struct StepProgress: View {
     }
 }
 
-/// How the voice feels today. Pain or a very tired voice turns the lesson into rest.
 private struct CheckInView: View {
     var done: (CheckInSummary) -> Void
     @State private var comfort = 3
@@ -138,7 +131,6 @@ private struct CheckInView: View {
     }
 }
 
-/// The step before trying: what to do, why, and how it will be measured.
 private struct ExerciseIntro: View {
     @Environment(\.theme) private var theme
     var exercise: Exercise
@@ -190,7 +182,6 @@ private struct ExerciseIntro: View {
     }
 }
 
-/// "1. Hold a straw…": the number set apart so wrapped lines align.
 private struct StepLine: View {
     var line: String
 
@@ -211,7 +202,6 @@ private struct StepLine: View {
     }
 }
 
-/// The lesson's main button, a prominent glass capsule above the bottom edge.
 struct LessonPrimaryButton: View {
     var title: LocalizedStringResource
     var symbol: String

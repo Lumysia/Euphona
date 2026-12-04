@@ -1,10 +1,7 @@
 import AVFoundation
 import Foundation
 
-/// Euphona's analysis engine: speech detection, pitch, timbre, flow, ease, the overall score and
-/// voice quality, all on the device. Calls may come from any thread; the models serialize their runs.
 public final class EuphonaAnalyzer: Sendable {
-    /// Identifies the models behind a result; stored in every result as `modelVersion`.
     public static let modelVersion = "euphona-2026.11.3"
     static let sampleRate = SpeechDetector.sampleRate
 
@@ -25,8 +22,6 @@ public final class EuphonaAnalyzer: Sendable {
         quality = try ONNXModel(named: "EuphonaVoiceQuality", threads: 1)
         self.settings = settings
     }
-
-    // MARK: Voice analysis
 
     public func analyze(
         _ audio: PCMBuffer,
@@ -88,7 +83,6 @@ public final class EuphonaAnalyzer: Sendable {
         )
     }
 
-    /// The overall score these component scores give.
     public static func score(
         profile: ScoreProfile, timbreScore: Double, flow: Double, ease: Double, f0Hz: Double?
     ) -> ScoreBreakdown {
@@ -127,9 +121,6 @@ public final class EuphonaAnalyzer: Sendable {
         return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
     }
 
-    // MARK: Speech detection
-
-    /// Speech intervals on the input timeline.
     public func detectSpeech(_ audio: PCMBuffer) throws -> [SpeechInterval] {
         let samples = try Self.prepare(audio)
         return try speech.segments(samples).map {
@@ -137,13 +128,8 @@ public final class EuphonaAnalyzer: Sendable {
         }
     }
 
-    // MARK: Voice quality
-
-    /// Predicted listener-rated severity (CAPE-V, 0–100) at or above which rest is suggested.
     static let severityLine = 35.0
 
-    /// Voice quality from acoustic measures, with a check of the recording itself. Throws
-    /// `.noSpeech` when there is too little voiced speech to measure at all.
     public func voiceQuality(
         _ audio: PCMBuffer,
         progress: (@Sendable (AnalysisProgress) -> Void)? = nil
@@ -170,9 +156,6 @@ public final class EuphonaAnalyzer: Sendable {
             check: .measure(samples, speech: segments, voicedFraction: features.voicedFraction, sampleRate: Self.sampleRate))
     }
 
-    // MARK: Audio
-
-    /// 16 kHz mono samples quantized to 16 bits, the form every model was trained on.
     static func prepare(_ audio: PCMBuffer) throws -> [Float] {
         guard audio.sampleRate > 0, audio.channels > 0 else {
             throw AnalysisError(kind: .unsupportedFormat, message: "invalid sample rate or channel count")

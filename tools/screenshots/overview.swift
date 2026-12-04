@@ -1,5 +1,3 @@
-// Lays screenshots out in a grid with rounded corners on a light background, for the README.
-// Usage: swift tools/screenshots/overview.swift <out.png> <columns> <width of one screen> <shot.png>...
 import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers

@@ -1,9 +1,7 @@
 import Foundation
 
-/// SwiftF0 pitch per 16 ms frame, with its confidence.
 struct PitchTrack: Sendable {
     static let hop = 256
-    /// The centre of frame 0 in the input (SwiftF0's STFT padding).
     static let centreOffset = 127.5
 
     var hz: [Float]
@@ -13,7 +11,6 @@ struct PitchTrack: Sendable {
         (Double(index * hop) + centreOffset) / Double(SpeechDetector.sampleRate)
     }
 
-    /// Pitch where the frame counts as voiced, nil elsewhere.
     func voiced(minHz: Float, maxHz: Float, minConfidence: Float) -> [Float?] {
         zip(hz, confidence).map { f, c in c >= minConfidence && f >= minHz && f <= maxHz ? f : nil }
     }

@@ -1,8 +1,5 @@
 name: Release
 
-# Pushing a tag vX.Y.Z publishes a GitHub release described by that version's CHANGELOG.md section
-# and uploads the iOS and macOS builds to App Store Connect (TestFlight; review is submitted there).
-# Tests are not rerun: the tag goes on a main commit whose CI has already passed.
 on:
   push:
     tags: ["v*"]

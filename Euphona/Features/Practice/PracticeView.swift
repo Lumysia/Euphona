@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Practice tools: live pitch, timbre and resonance, spectrum, piano and Voice Quality.
 struct PracticeView: View {
     @Environment(\.theme) private var theme
     @State private var path: [Route] = []

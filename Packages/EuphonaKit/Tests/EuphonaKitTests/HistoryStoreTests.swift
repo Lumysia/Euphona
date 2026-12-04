@@ -15,7 +15,6 @@ struct HistoryStoreTests {
         store = HistoryStore(context: ModelContext(container))
     }
 
-    /// A result whose timbre (and so its overall score) differs by `final`.
     static func result(final: Double) throws -> EuphonaResult {
         var result = sampleResult
         result.timbre.score = final
@@ -106,7 +105,6 @@ struct HistoryStoreTests {
         #expect(record.result?.timbre.score == 42)
         #expect(record.finalScore == record.result?.composite.finalScore)
         #expect(record.scoreProfile == .feminization)
-        // The median of the voiced windows: the 260 Hz squeal doesn't pull it up.
         #expect(record.speakingF0Hz == 184)
     }
 
@@ -128,7 +126,6 @@ struct HistoryStoreTests {
     }
 }
 
-/// A minimal result: one speech segment, one embedding window.
 let sampleResult = EuphonaResult(
     modelVersion: "test", scoreProfile: .feminization, inputSeconds: 6,
     speech: .init(seconds: 5.5, segments: [.init(startSeconds: 0.2, endSeconds: 5.7, speechStartSeconds: 0, speechEndSeconds: 5.5)]),

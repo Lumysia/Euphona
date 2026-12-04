@@ -2,9 +2,6 @@ import EuphonaKit
 import SwiftData
 import SwiftUI
 
-/// Feedback is posted as a GitHub issue from the person's own account: the app fills in the message
-/// and, if they want, diagnostics they can read first, then opens the new-issue page. The app itself
-/// sends nothing. Issues are public, so the diagnostics leave out anything personal, such as the goal.
 struct FeedbackView: View {
     @Environment(\.openURL) private var openURL
     @Query(sort: \AnalysisRecord.date, order: .reverse) private var records: [AnalysisRecord]
@@ -41,7 +38,6 @@ struct FeedbackView: View {
 
     private var trimmedMessage: String { message.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    /// Everything added besides the message, in the order shown. Nothing personal: the issue is public.
     private var diagnostics: [(key: String, value: String)] {
         let info = Bundle.main.infoDictionary
         var machine = utsname()
@@ -59,7 +55,6 @@ struct FeedbackView: View {
 
     private var diagnosticsText: String { diagnostics.map { "\($0.key): \($0.value)" }.joined(separator: "\n") }
 
-    /// The new-issue page with the title (the message's first line) and body filled in.
     private var issueURL: URL {
         let title = String(trimmedMessage.prefix { !$0.isNewline }.prefix(Self.titleLength))
         var body = trimmedMessage

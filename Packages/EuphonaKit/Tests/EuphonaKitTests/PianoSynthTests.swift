@@ -3,7 +3,6 @@ import Testing
 @testable import EuphonaKit
 
 struct PianoSynthTests {
-    /// Renders offline off the main actor, the way the realtime audio thread calls the render block.
     @Test func rendersANoteAndReleasesIt() throws {
         let synth = PianoSynth()
         let format = AVAudioFormat(standardFormatWithSampleRate: PianoSynth.sampleRate, channels: 1)!

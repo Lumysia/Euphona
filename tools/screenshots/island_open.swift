@@ -1,5 +1,3 @@
-// Exits 0 when a light-mode iPhone screenshot shows the Dynamic Island expanded (the system's brief
-// audio indicator), 1 otherwise. Usage: island_open <screenshot.png>
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -9,7 +7,6 @@ guard CommandLine.arguments.count == 2,
       let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
 else { exit(2) }
 
-// Draw the strip beside the island, where a collapsed island leaves the status bar background.
 let strip = CGRect(x: image.width / 2 - 150, y: 40, width: 300, height: 70)
 guard let cropped = image.cropping(to: strip) else { exit(2) }
 let width = cropped.width, height = cropped.height

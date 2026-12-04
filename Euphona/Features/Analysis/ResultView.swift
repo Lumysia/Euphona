@@ -2,10 +2,8 @@ import EuphonaKit
 import SwiftData
 import SwiftUI
 
-/// Everything a finished analysis shows; also used for records from history.
 struct ResultContent {
     var result: EuphonaResult
-    /// The saved record, for screens opened from the result (nil if saving failed).
     var recordID: PersistentIdentifier?
     var audioData: Data?
     var waveform: [Float]
@@ -27,7 +25,6 @@ struct ResultContent {
         previousRecording = outcome.previousRecording
     }
 
-    /// `previous` is what the record is compared with (`HistoryStore.previousAnalysis`).
     init(record: AnalysisRecord, result: EuphonaResult, previous: AnalysisRecord?) {
         self.result = result
         recordID = record.persistentModelID
@@ -44,24 +41,18 @@ struct ResultContent {
 struct ResultView: View {
     @Environment(\.openCoach) private var openCoach
     var content: ResultContent
-    /// Count the score up with sound (once, for a new result).
     var animate: Bool
 
     @State private var playback: RecordingPlayback?
     @State private var waveform: [Float] = []
-    /// The list recreates the hero row when it scrolls back into view; the reveal plays only once.
     @State private var revealed = false
 
     private var result: EuphonaResult { content.result }
     private var breakdown: ScoreBreakdown { result.composite }
 
     var body: some View {
-        // A grouped form: inset cards on iPhone and iPad, System Settings-style groups on Mac, where a
-        // plain list drew a separator under every row and left links clickable only on their text.
         Form {
             #if os(macOS)
-            // Mac forms draw a card behind every row and ignore a clear row background; a section header
-            // sits on the page itself.
             Section {} header: { hero.textCase(nil) }
             #else
             Section { hero }
@@ -140,7 +131,6 @@ struct ResultView: View {
         }
     }
 
-    /// Where to practise what the result points at; only where the Coach tab is reachable.
     @ViewBuilder private var suggestion: some View {
         if let openCoach {
             Section {
@@ -151,7 +141,6 @@ struct ResultView: View {
         }
     }
 
-    /// History stores AAC; derive the bars from it once.
     private static func waveform(of data: Data?) async -> [Float] {
         guard let data else { return [] }
         let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).\(AudioEncoder.fileExtension)")
@@ -162,7 +151,6 @@ struct ResultView: View {
     }
 }
 
-/// Timbre, pitch, flow and ease with a bar each, the weakest one flagged, and the change since last time.
 struct MetricsCard: View {
     var result: EuphonaResult
     var previous: PreviousMetrics?

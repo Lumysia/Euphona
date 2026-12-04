@@ -3,21 +3,16 @@ import Observation
 import EuphonaKit
 import SwiftUI
 
-/// Live timbre: the timbre model on the last 1.5 s of speech, twice a second.
 @MainActor @Observable
 final class TimbreMonitor {
     static let historySeconds = 30.0
-    /// Frames averaged for the reading, so it moves with the voice but doesn't jitter.
     static let smoothing = 3
 
     let input = LiveInput()
-    /// Feminine timbre, 0 (masculine) to 100 (feminine), newest last.
     private(set) var frames: [TimbreFrame] = []
-    /// Seconds of audio heard since starting, on the frames' timeline.
     private(set) var heard = 0.0
     @ObservationIgnored private var stream: RealtimeTimbreStream?
 
-    /// The smoothed current score, or nil while there is no recent speech.
     var current: Double? {
         guard let last = frames.last, heard - last.timestamp < 1.5 else { return nil }
         let recent = frames.suffix(Self.smoothing)
@@ -45,7 +40,6 @@ final class TimbreMonitor {
 
     func stop() { input.stop() }
 
-    /// Share of scored time inside `range`, for lessons.
     func share(in range: ClosedRange<Double>) -> Double? {
         guard !frames.isEmpty else { return nil }
         return Double(frames.filter { range.contains($0.score) }.count) / Double(frames.count)
@@ -53,7 +47,6 @@ final class TimbreMonitor {
 }
 
 struct TimbreView: View {
-    /// A goal band on the goal-aligned scale (0–100, higher is closer to the voice goal).
     var target: ClosedRange<Double>?
     @Environment(AppSettings.self) private var settings
     @Environment(VoiceEngine.self) private var engine
@@ -99,8 +92,6 @@ struct TimbreView: View {
     }
 }
 
-/// The last 30 s of timbre on the goal-aligned scale, filling the card, with the pass line at 50 and
-/// the lesson's band.
 private struct TimbreTrend: View {
     var frames: [TimbreFrame]
     var end: Double

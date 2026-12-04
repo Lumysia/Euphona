@@ -1,7 +1,6 @@
 import Foundation
 import Synchronization
 
-/// The first formants of one voiced frame, in Hz.
 public struct Formants: Sendable, Equatable {
     public var f1: Double
     public var f2: Double
@@ -14,15 +13,10 @@ public struct Formants: Sendable, Equatable {
     }
 }
 
-/// Formants by linear prediction: pre-emphasis, a Hamming window, autocorrelation and Levinson–Durbin,
-/// then the resonance peaks of the LPC envelope with their −3 dB bandwidths. A peak counts as a
-/// formant only when it is narrow enough to be a resonance rather than a slope.
 struct FormantTracker: Sendable {
     static let sampleRate = 16_000.0
-    /// 32 ms: long enough to hold a few periods of a low voice.
     static let frameLength = 512
     static let order = 16
-    /// Envelope resolution, 0–5 kHz.
     static let gridPoints = 1_000
     static let ceilingHz = 5_000.0
     static let maximumBandwidthHz = 500.0
@@ -31,7 +25,6 @@ struct FormantTracker: Sendable {
     static let f3Range = 1_500.0...4_200.0
 
     private let window: [Double] = (0..<frameLength).map { 0.54 - 0.46 * cos(2 * .pi * Double($0) / Double(frameLength - 1)) }
-    /// Pre-emphasis from about 50 Hz, flattening the voice's spectral tilt.
     private let emphasis = exp(-2 * .pi * 50 / sampleRate)
 
     func formants(_ frame: ArraySlice<Float>) -> Formants? {
@@ -51,7 +44,6 @@ struct FormantTracker: Sendable {
         return Formants(f1: f1, f2: f2, f3: peaks.first { Self.f3Range.contains($0) && $0 > f2 + 150 })
     }
 
-    /// LPC coefficients a[0...order] with a[0] = 1, or nil for a silent or unstable frame.
     static func predictor(_ x: [Double]) -> [Double]? {
         var r = [Double](repeating: 0, count: order + 1)
         for lag in 0...order {
@@ -77,7 +69,6 @@ struct FormantTracker: Sendable {
         return a
     }
 
-    /// Frequencies of the envelope's narrow peaks, ascending, refined by parabolic interpolation.
     static func peaks(_ a: [Double]) -> [Double] {
         let step = ceilingHz / Double(gridPoints - 1)
         let power: [Double] = (0..<gridPoints).map { index in
@@ -110,13 +101,10 @@ public struct FormantFrame: Sendable, Equatable {
     public var formants: Formants
 }
 
-/// Live formants: one frame every 32 ms, emitted only for loud, periodic (voiced) frames.
 public final class RealtimeFormantStream: Sendable {
     public static let sampleRate = Int(FormantTracker.sampleRate)
     static let hop = FormantTracker.frameLength
-    /// Quietest frame looked at, as RMS.
     static let minimumLevel: Float = 0.003
-    /// Normalized autocorrelation a voiced frame reaches at its period (70–800 Hz).
     static let minimumPeriodicity = 0.45
 
     private struct State {

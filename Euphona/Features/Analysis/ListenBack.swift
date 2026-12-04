@@ -1,10 +1,7 @@
 import EuphonaKit
 import SwiftUI
 
-/// This recording and the one it is compared with, one tap each, so the ear can judge the change
-/// the scores describe. Starting one stops the other.
 struct ListenBack: View {
-    /// The result screen's own player, shared with its timeline.
     var current: RecordingPlayback
     @State private var previous: RecordingPlayback
     private let previousDate: Date

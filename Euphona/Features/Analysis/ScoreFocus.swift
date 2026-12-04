@@ -1,7 +1,6 @@
 import EuphonaKit
 import SwiftUI
 
-/// What to work on next: the component that costs the most points.
 extension ScoreBreakdown {
     var focusTitle: LocalizedStringResource {
         switch bottleneck {

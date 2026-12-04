@@ -2,8 +2,6 @@ import EuphonaKit
 import SwiftData
 import SwiftUI
 
-/// Talking with the coach: the whole conversation, including what it said after attempts, quick
-/// replies for the usual requests, and free text when a language model is on.
 struct CoachChatView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(ErrorCenter.self) private var errors
@@ -32,7 +30,6 @@ struct CoachChatView: View {
                 }
                 ForEach(notes) { note in
                     MessageBubble(text: note.text, fromLearner: note.fromLearner, date: note.date)
-                    // A suggested change waits for the learner's tap, and only while it is the latest word.
                     if note.id == notes.last?.id, let suggestion = note.suggestion, plan.isChanged(by: suggestion) {
                         let reply = QuickReply(suggestion)
                         HStack {
@@ -127,7 +124,6 @@ struct CoachChatView: View {
     }
 }
 
-/// One message: the learner's on the trailing side tinted with the accent, the coach's on the leading side.
 private struct MessageBubble: View {
     var text: String
     var fromLearner: Bool

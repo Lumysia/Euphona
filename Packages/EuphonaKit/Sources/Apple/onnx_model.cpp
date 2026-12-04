@@ -16,8 +16,6 @@ struct pa_model {
 
 namespace {
 
-// One environment for the process. The Apple build of ONNX Runtime ships Microsoft's telemetry
-// client; it is switched off before any model loads, so Euphona sends nothing anywhere.
 Ort::Env& environment() {
     static Ort::Env* env = [] {
         auto* created = new Ort::Env(ORT_LOGGING_LEVEL_WARNING, "Euphona");
@@ -31,7 +29,7 @@ void write_error(char* error, size_t capacity, const char* message) {
     if (error && capacity > 0) std::snprintf(error, capacity, "%s", message);
 }
 
-}  // namespace
+}
 
 extern "C" pa_model* pa_model_create(const char* path, int32_t threads, char* error, size_t error_capacity) {
     try {

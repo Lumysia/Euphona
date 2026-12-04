@@ -4,13 +4,9 @@ import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// An analysis or the list of analyses as an image or a PDF. It holds only what finds the records,
-/// and draws them when the share sheet or the save panel asks for the file, so offering it costs
-/// nothing.
 struct ExportFile: Transferable {
     enum Content: Hashable, Sendable {
         case analysis(PersistentIdentifier)
-        /// Every analysis, newest first.
         case history
     }
 
@@ -46,8 +42,6 @@ struct ExportFile: Transferable {
         return data
     }
 
-    /// The pages to draw: one per analysis report; the table split across pages for a PDF and in one
-    /// long image otherwise.
     @MainActor private func pages(_ analyses: [ReportAnalysis]) -> ReportRenderer.Pages {
         switch content {
         case .analysis:
@@ -73,19 +67,16 @@ struct ExportFile: Transferable {
 
     struct ExportFailed: Error {}
 
-    /// "Euphona 2026-11-09 2030", the way recordings are named.
     static func name(_ prefix: String = "Euphona", date: Date) -> String {
         "\(prefix) \(date.formatted(.iso8601.year().month().day().dateSeparator(.dash).time(includingFractionalSeconds: false).timeSeparator(.omitted)))"
     }
 }
 
-/// Draws report pages in light mode at a fixed size: a PDF page by page, or a PNG at twice the size.
 @MainActor
 struct ReportRenderer {
     struct Pages {
         var format: ExportFile.Format
         var count: Int
-        /// The page for (number, count) in a PDF, or the one image for nil.
         var page: ((Int, Int)?) -> AnyView
     }
 
@@ -133,7 +124,6 @@ struct ReportRenderer {
     }
 }
 
-/// Share as an image or a PDF, and the recording when there is one.
 struct ExportItems: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.theme) private var theme
@@ -158,7 +148,6 @@ struct ExportItems: View {
     }
 }
 
-/// The toolbar's share menu; on Mac it also saves the image or PDF to a file.
 struct ExportMenu: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.theme) private var theme

@@ -4,13 +4,10 @@ import NaturalLanguage
 import EuphonaKit
 import Speech
 
-/// What was said in a recording, from the system's on-device speech-to-text, and how fast.
 struct Transcript: Equatable {
     var text: String
     var wordsPerMinute: Double?
 
-    /// Transcribes in the app's language, downloading the system's speech model for it once.
-    /// Nil when the language has no transcriber or anything fails: the lesson works without it.
     static func of(_ audio: PCMBuffer, speechSeconds: Double) async -> Transcript? {
         guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale.current) else { return nil }
         let transcriber = SpeechTranscriber(locale: locale, preset: .transcription)
@@ -32,7 +29,6 @@ struct Transcript: Equatable {
         }
     }
 
-    /// Words per minute of speech, counting words the way the language divides them.
     private static func rate(_ text: String, seconds: Double, locale: Locale) -> Double? {
         guard seconds >= 5 else { return nil }
         let tokenizer = NLTokenizer(unit: .word)
@@ -47,7 +43,6 @@ struct Transcript: Equatable {
               let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(audio.samples.count / max(audio.channels, 1)))
         else { throw CocoaError(.fileWriteUnknown) }
         buffer.frameLength = buffer.frameCapacity
-        // Interleaved samples into the buffer's separate channels.
         for channel in 0..<audio.channels {
             let destination = buffer.floatChannelData![channel]
             for frame in 0..<Int(buffer.frameLength) { destination[frame] = audio.samples[frame * audio.channels + channel] }

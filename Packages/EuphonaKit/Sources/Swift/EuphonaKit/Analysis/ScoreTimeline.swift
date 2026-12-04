@@ -1,6 +1,5 @@
 import Foundation
 
-/// Peak amplitude per bucket, for drawing a recording.
 public enum Waveform {
     public static let bucketCount = 2048
 
@@ -19,15 +18,11 @@ public enum Waveform {
     }
 }
 
-/// The composite score of one VAD speech segment.
 public struct SegmentScore: Sendable, Equatable {
     public var start: Double
     public var end: Double
     public var score: Double
 
-    /// Averages timbre over the segment, weighted by overlap, takes its speaking pitch the way the whole
-    /// recording's is taken (`F0Metrics.speakingHz`), and scores it with the recording's flow and ease
-    /// (both judge the whole recording).
     public static func segments(of result: EuphonaResult) -> [SegmentScore] {
         result.speech.segments.map { segment in
             let range = segment.startSeconds..<segment.endSeconds
@@ -56,8 +51,6 @@ public struct SegmentScore: Sendable, Equatable {
     }
 }
 
-/// Local composite score over the recording, in fixed bins: local timbre and pitch with the
-/// recording's flow and ease. Bins without timbre coverage or outside speech have no point.
 public struct ScoreTimeline: Sendable {
     public static let defaultBinCount = 2048
 

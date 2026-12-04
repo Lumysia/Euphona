@@ -1,12 +1,3 @@
-"""Turns Common Voice speakers into timbre training examples: window embeddings and labels.
-
-Each speaker's clips are joined into one recording (about the length of a short reading). Every
-recording yields three variants: as recorded, vocoded within natural range, and morphed along the
-timbre scale. Speakers who gave another gender are kept as recorded, for evaluation only. Audio is never stored; one .npz per language holds everything training needs.
-
-    uv run python extract.py [languages...]      # default: every language with 20+ speakers per gender
-"""
-
 import json
 import random
 import subprocess
@@ -26,7 +17,7 @@ SPEAKERS_PER_GENDER = 100
 OTHER_SPEAKERS = 20
 CLIPS_PER_SPEAKER = 3
 MIN_SPEAKERS = 20
-TRAIN_STRIDE = SAMPLE_RATE  # one window per second; neighbouring windows add little
+TRAIN_STRIDE = SAMPLE_RATE
 OUT = common_voice.DATA.parent / "examples"
 
 KINDS = ("recorded", "vocoded", "morph")
@@ -90,7 +81,6 @@ def make_unit(job):
 
 
 class Encoder:
-    """SpeechBrain ECAPA on the GPU: the same weights as the app's ECAPA (cosine ~0.996)."""
 
     def __init__(self) -> None:
         from speechbrain.inference.speaker import EncoderClassifier

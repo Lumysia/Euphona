@@ -1,22 +1,3 @@
-"""Ease: how little audible strain a voice has, learned from the CAPE-V strain listeners gave in the
-Perceptual Voice Qualities Database (PVQD, CC BY 4.0), calibrated on healthy speech.
-
-- Input: the recording's ECAPA embedding statistics (the mean of the normalized window embeddings,
-  normalized, and their per-dimension spread), which the app already computes. Ridge regression,
-  regularization chosen by 5-fold cross-validation. Voice measures alone (CPPS, HNR, jitter,
-  shimmer, spectral balance) were tried first and reached r 0.49-0.63 against 0.74 for these.
-- Calibration: PVQD is clinic recordings and ridge shrinks toward its mean, so raw predictions read
-  healthy speakers around 19. Ease is therefore measured from healthy speech: predictions up to the
-  95th percentile of healthy FLEURS speakers (15 languages, women and men) are ease 100, and the
-  median PVQD voice rated 50+ for strain is ease 50. The 95th rather than the 90th: at the 90th,
-  healthy women read below 80 four times as often as men (4 % against 1 %).
-- Accepted only if healthy women and healthy men each fall below ease 80 (where the score starts to
-  count it) at most `HEALTHY_SHARE` of the time, and their medians are within `BIAS_LIMIT`: a strain
-  score working through pitch or gender would cost light, feminine voices points for their style.
-
-    uv run --with openpyxl --with pandas python train_ease.py
-"""
-
 import json
 from concurrent.futures import ProcessPoolExecutor
 
@@ -29,7 +10,6 @@ from train_quality import DATA, TRAINED, key, ridge
 
 HEALTHY_SHARE = 0.10
 BIAS_LIMIT = 5.0
-# Where the score starts to count ease (`Scoring.fluentLevel` in the app).
 COUNTS_BELOW = 80.0
 SEVERE = 50.0
 HEALTHY_REFERENCE = 95
@@ -50,7 +30,6 @@ def statistics(path):
 
 
 class Ease(torch.nn.Module):
-    """Embedding statistics -> ease 0-100."""
 
     def __init__(self, mean, std, weights, bias, reference, gain):
         super().__init__()

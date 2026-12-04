@@ -1,18 +1,14 @@
 import Accelerate
 import Foundation
 
-/// The loudness envelope and its syllable peaks, as tools/voice-model/prosody.py computes them, for
-/// the articulation rate in `SpeechFlow`.
 enum Prosody {
     static let envelopeHop = 160
 
-    /// Syllable nuclei: envelope peaks within 25 dB of the loudest, 60 ms apart, 3 dB prominent.
     static func syllables(_ envelope: [Float]) -> Int {
         guard envelope.count > 5, let top = envelope.max() else { return 0 }
         return Peaks.find(envelope, minHeight: top - 25, minDistance: 6, minProminence: 3).count
     }
 
-    /// Loudness in dB per 10 ms over the speech segments joined, smoothed over 50 ms.
     static func envelope(_ samples: [Float], _ segments: [Range<Int>]) -> [Float] {
         let speech = segments.flatMap { samples[$0.clamped(to: 0..<samples.count)] }
         let frames = speech.count / envelopeHop
@@ -22,7 +18,6 @@ enum Prosody {
             let power = vDSP.sumOfSquares(slice) / Float(envelopeHop)
             return 10 * log10(power + 1e-10)
         }
-        // A centred 5-frame mean with zeros beyond the ends (numpy's convolve "same").
         return db.indices.map { i in
             var sum: Float = 0
             for k in -2...2 where db.indices.contains(i + k) { sum += db[i + k] }
@@ -31,7 +26,6 @@ enum Prosody {
     }
 }
 
-/// Peak picking with SciPy's `find_peaks` semantics for height, distance and prominence.
 enum Peaks {
     static func find(_ x: [Float], minHeight: Float, minDistance: Int, minProminence: Float) -> [Int] {
         var peaks: [Int] = []
@@ -48,7 +42,6 @@ enum Peaks {
             i += 1
         }
         peaks = peaks.filter { x[$0] >= minHeight }
-        // Keep the highest peaks first, dropping lower ones closer than the distance.
         var keep = [Bool](repeating: true, count: peaks.count)
         let order = peaks.indices.sorted { (x[peaks[$0]], $0) < (x[peaks[$1]], $1) }
         for j in order.reversed() where keep[j] {
@@ -71,11 +64,9 @@ enum Peaks {
     }
 }
 
-/// NumPy-compatible statistics.
 enum Stats {
     static func median(_ v: [Float]) -> Float { percentile(v, 50) }
 
-    /// Linear interpolation between closest ranks, as numpy.percentile.
     static func percentile(_ v: [Float], _ q: Float) -> Float {
         guard !v.isEmpty else { return .nan }
         let sorted = v.sorted()
@@ -84,7 +75,6 @@ enum Stats {
         return sorted[low] + (sorted[high] - sorted[low]) * (position - Float(low))
     }
 
-    /// Population standard deviation.
     static func std(_ v: [Float]) -> Float {
         guard !v.isEmpty else { return .nan }
         let mean = vDSP.mean(v)

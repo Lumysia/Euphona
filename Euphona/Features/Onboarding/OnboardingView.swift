@@ -1,7 +1,6 @@
 import EuphonaKit
 import SwiftUI
 
-/// First launch, as a welcome sheet over the app: the voice direction, then iCloud sync.
 struct OnboardingView: View {
     @Environment(AppSettings.self) private var settings
     @State private var goal: VoiceGoal?
@@ -62,8 +61,6 @@ struct OnboardingView: View {
     }
 }
 
-/// One page of the welcome sheet: a symbol or the orb, a centred title and text, content, and the
-/// buttons pinned to the bottom, as in Apple's own welcome screens.
 private struct WelcomePage<Content: View, Actions: View>: View {
     var symbol: String?
     var title: LocalizedStringResource
@@ -121,7 +118,6 @@ private struct WelcomeButtonLabel: View {
     }
 }
 
-/// One selectable voice direction.
 struct VoiceGoalCard: View {
     let goal: VoiceGoal
     let isSelected: Bool
@@ -132,7 +128,6 @@ struct VoiceGoalCard: View {
     }
 }
 
-/// One option of a welcome-sheet choice: a radio mark, a title and a line of explanation.
 struct ChoiceCard: View {
     let title: LocalizedStringResource
     let subtitle: LocalizedStringResource

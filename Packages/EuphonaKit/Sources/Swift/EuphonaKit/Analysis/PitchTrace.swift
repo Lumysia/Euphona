@@ -1,6 +1,5 @@
 import Foundation
 
-/// A smoothed F0 trace for drawing a recording.
 public struct PitchTrace: Sendable {
     public static let stepSeconds = 0.004
     public static let maximumGapSeconds = 0.35
@@ -9,14 +8,11 @@ public struct PitchTrace: Sendable {
     public struct Point: Sendable, Equatable {
         public var time: Double
         public var hz: Double
-        /// Points with different runs are not joined.
         public var run: Int
     }
 
     public let points: [Point]
 
-    /// Window centers inside a speech segment, joined by uniform Catmull-Rom splines. A new run starts
-    /// at each segment change or gap longer than 0.35 s.
     public init(result: EuphonaResult) {
         let segments = result.speech.segments
         let samples: [(time: Double, hz: Double, segment: Int)] = result.f0.windows.compactMap { window in
@@ -58,7 +54,6 @@ public struct PitchTrace: Sendable {
         points = output
     }
 
-    /// The nearest point within 0.2 s.
     public func hz(at time: Double) -> Double? {
         guard !points.isEmpty else { return nil }
         var low = 0, high = points.count - 1
@@ -72,7 +67,6 @@ public struct PitchTrace: Sendable {
         return nearest.hz
     }
 
-    /// Chart ceiling: the peak rounded up to 50 Hz, kept within 300–600 Hz.
     public var displayMaximumHz: Double {
         let peak = points.map(\.hz).max() ?? 300
         return min(max((peak / 50).rounded(.up) * 50, 300), Self.maximumHz)

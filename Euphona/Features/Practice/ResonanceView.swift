@@ -3,10 +3,8 @@ import Observation
 import EuphonaKit
 import SwiftUI
 
-/// Live resonance: F1 and F2 of every voiced 32 ms frame, read as the median of the last ~0.3 s.
 @MainActor @Observable
 final class ResonanceMonitor {
-    /// Frames in the trail and the reading's median.
     static let trailLength = 30
     static let readingFrames = 9
 
@@ -14,7 +12,6 @@ final class ResonanceMonitor {
     private(set) var trail: [FormantFrame] = []
     private(set) var heard = 0.0
     @ObservationIgnored private let stream = RealtimeFormantStream()
-    /// Every reading this session, for lessons.
     @ObservationIgnored private(set) var brightnessHistory: [Double] = []
 
     var current: Formants? {
@@ -85,9 +82,6 @@ struct ResonanceView: View {
     }
 }
 
-/// F1 against F2 the way phoneticians draw vowels: front vowels on the left, open vowels at the
-/// bottom. Each landmark vowel is a blue (typical masculine) and a pink (typical feminine) dot; the
-/// voice is a fading trail with a bright head.
 struct VowelChart: View {
     @Environment(\.theme) private var theme
     var trail: [FormantFrame]

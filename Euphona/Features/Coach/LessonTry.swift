@@ -2,7 +2,6 @@ import Observation
 import EuphonaKit
 import SwiftUI
 
-/// Counts a try's time only while its tool is listening.
 @MainActor @Observable
 final class TryTimer {
     private(set) var accumulated = 0.0
@@ -16,8 +15,6 @@ final class TryTimer {
     func elapsed(at now: Date = .now) -> Double { accumulated + (since.map { now.timeIntervalSince($0) } ?? 0) }
 }
 
-/// The try: the exercise's tool, with the time left and Done in the bar. The try ends by itself when
-/// its time is up.
 struct LessonTry: View {
     var session: LessonSession
     var finish: (AttemptMetrics) -> Void
@@ -117,7 +114,6 @@ struct LessonTry: View {
     }
 }
 
-/// A timed warm-up: the instructions large, a ring for the time, and start and pause.
 private struct TimedExercise: View {
     var exercise: Exercise
     var timer: TryTimer
@@ -152,7 +148,6 @@ private struct TimedExercise: View {
     }
 }
 
-/// A recorded try: the analysis screen, with the passage or a prompt to talk about.
 private struct RecordedTry: View {
     var exercise: Exercise
     var prompt: String?
@@ -195,7 +190,6 @@ private struct RecordedTry: View {
     }
 }
 
-/// The coach's answer to a try, and the choice of what comes next.
 struct LessonReviewView: View {
     var session: LessonSession
 
@@ -284,12 +278,8 @@ struct LessonReviewView: View {
     }
 }
 
-/// The end of a lesson: every step's outcome.
-/// The lesson's end: what each step did, and how the voice feels now. A tired or sore voice after
-/// practice turns the rest of the day into rest, like the check-in before it.
 struct LessonDoneView: View {
     var results: [(exercise: Exercise, outcome: Outcome)]
-    /// Saves how the voice feels after the lesson (1 sore … 5 fresh).
     var saveComfort: (Int) -> Void
     var close: () -> Void
     @State private var comfort: Int?

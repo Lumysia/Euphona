@@ -3,7 +3,6 @@ import Synchronization
 import Testing
 @testable import EuphonaKit
 
-/// Two FLEURS Mandarin dev clips (CC BY 4.0), see Fixtures/README.md.
 enum TestAudio {
     static let directory = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "Fixtures")
 
@@ -22,7 +21,6 @@ enum TestAudio {
         #expect(feminine.timbre.score > 60)
         #expect(masculine.timbre.score < 40)
         for result in [feminine, masculine] {
-            // Healthy, fluent read speech (FLEURS): neither flow nor ease may cost it anything.
             #expect(result.flow.score > Scoring.fluentLevel && result.ease > Scoring.fluentLevel)
             #expect(result.flow.articulationRate > 0 && (0..<1).contains(result.flow.pauseShare))
             #expect(!result.timbre.windows.isEmpty)
@@ -69,10 +67,8 @@ enum TestAudio {
     @Test func voiceQualityMeasuresSpeechAndChecksTheRecording() async throws {
         let analyzer = try Self.analyzer.get()
         let result = try analyzer.voiceQuality(try await TestAudio.load("feminine"))
-        // Healthy read speech (FLEURS): no rest suggested for either voice.
         #expect(!result.suggestsRest)
         #expect(!(try analyzer.voiceQuality(try await TestAudio.load("masculine"))).suggestsRest)
-        // A clean studio clip: no clipping, little noise, but far shorter than the 20 s needed.
         #expect(result.check.issues == [.tooLittleVoice])
         #expect(result.features.f0Median > 150)
         #expect(result.features.hnrDb > 5)
@@ -102,20 +98,16 @@ enum TestAudio {
         let last = frames.last!
         let peak = last.magnitudes.indices.max { last.magnitudes[$0] < last.magnitudes[$1] }!
         #expect(abs(Float(peak + last.firstBinIndex) * last.binHz - 440) < 5)
-        // A half-scale sine reads about -6 dBFS.
         #expect(abs(last.magnitudes[peak] + 6) < 1.5)
     }
 }
 
-/// The overall score: even, continuous, gentle with faults, symmetric between goals.
 struct ScoringTests {
-    /// `fluency` as flow, with full ease.
     func final(_ timbre: Double, _ fluency: Double, _ f0: Double?, _ goal: ScoreProfile = .feminization) -> Double {
         EuphonaAnalyzer.score(profile: goal, timbreScore: timbre, flow: fluency, ease: 100, f0Hz: f0).finalScore
     }
 
     @Test func hasNoCliffs() {
-        // One step in any component moves the score by at most about a point.
         for step in 0..<100 {
             let x = Double(step)
             #expect(abs(final(x + 1, 70, 190) - final(x, 70, 190)) <= 0.61)
@@ -140,7 +132,6 @@ struct ScoringTests {
 
     @Test func flowCostsOnlyRushedOrHaltingSpeech() {
         #expect(SpeechFlow.score(rate: 4, pauseShare: 0.1) == 100)
-        // A slow style is not a fault.
         #expect(SpeechFlow.score(rate: 1, pauseShare: 0.1) == 100)
         #expect(SpeechFlow.score(rate: 7, pauseShare: 0.1) == 0 && SpeechFlow.score(rate: 4, pauseShare: 0.55) == 0)
         let between = SpeechFlow.score(rate: 6, pauseShare: 0.1)
@@ -154,7 +145,6 @@ struct ScoringTests {
     }
 
     @Test func raisedPitchWithoutResonanceIsNotPunishedTwice() {
-        // Pitch at the goal, timbre far from it: the timbre share is simply missing.
         #expect(abs(final(20, 90, 250) - (0.6 * 20 + 0.4 * 100)) < 1e-9)
     }
 

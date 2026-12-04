@@ -3,20 +3,17 @@ import Observation
 import EuphonaKit
 
 extension VoiceBaseline {
-    /// The goal-aligned values of one analysis.
     init(_ record: AnalysisRecord, goal: VoiceGoal) {
         self.init(speakingF0Hz: record.speakingF0Hz, timbre: Scoring.alignedTimbre(record.timbreScore, profile: goal.scoreProfile),
                   flow: record.flowScore, score: record.finalScore)
     }
 
-    /// From the latest analyses toward `goal`; `records` newest first.
     static func latest(_ records: [AnalysisRecord], goal: VoiceGoal) -> [VoiceBaseline] {
         records.filter { $0.scoreProfile == goal.scoreProfile }.prefix(analysesUsed).map { VoiceBaseline($0, goal: goal) }
     }
 }
 
 extension CoachPlan {
-    /// The plan as the stored history has it now. `records` newest first.
     @MainActor
     init(goal: VoiceGoal, records: [AnalysisRecord], attempts: [CoachAttempt], requests: [CoachRequest]) {
         self.init(goal: goal, baseline: .median(of: VoiceBaseline.latest(records, goal: goal)),
@@ -25,8 +22,6 @@ extension CoachPlan {
     }
 }
 
-/// One lesson in progress: check-in, then each step's explanation, try and review. The plan is
-/// rebuilt after every try, so the next step's level and goal already reflect it.
 @MainActor @Observable
 final class LessonSession {
     enum Phase: Equatable { case checkIn, explain, trying, reviewing, finished }
@@ -38,26 +33,19 @@ final class LessonSession {
     private(set) var stepIndex = 0
     private(set) var exercise: Exercise
     private(set) var phase: Phase
-    /// Attempts at the current step.
     private(set) var tries = 0
     private(set) var outcome: Outcome?
     private(set) var value: Double?
-    /// Nil while the coach is still thinking.
     private(set) var review: CoachReview?
-    /// What was said in a free-speaking try, when the system could transcribe it.
     private(set) var transcript: Transcript?
-    /// Every outcome of this lesson, for the summary.
     private(set) var results: [(exercise: Exercise, outcome: Outcome)] = []
-    /// The prompt for speaking freely, a different one each lesson.
     let talkPrompt = TalkPrompts.prompt(Int.random(in: 0..<TalkPrompts.count))
 
-    // The current try's tools, new for every try so each measures only that try.
     private(set) var pitch = PitchMonitor()
     private(set) var timbre = TimbreMonitor()
     private(set) var resonance = ResonanceMonitor()
 
     private var attempts: [AttemptSummary]
-    /// The latest analyses toward the goal, newest first; recorded steps add to them.
     private var analyses: [VoiceBaseline]
     private var requests: PlanRequests
 
@@ -93,9 +81,6 @@ final class LessonSession {
         phase = .trying
     }
 
-    /// Judges and stores the try, rebuilds the plan, then asks the coach. The written review shows
-    /// at once when no model is used; a model's review replaces the wait when it arrives, or the
-    /// written one if it fails.
     func finish(_ metrics: AttemptMetrics, store: HistoryStore, choice: CoachModelChoice,
                 snapshot: @escaping @MainActor () -> LanguageCoach.Snapshot, errors: ErrorCenter) async {
         guard phase == .trying else { return }
@@ -129,8 +114,6 @@ final class LessonSession {
         plan = CoachPlan(goal: goal, baseline: .median(of: analyses), attempts: attempts, requests: requests)
     }
 
-    /// Follows something the learner asked for mid-lesson: rest turns the rest of the lesson into
-    /// rest, easier or harder moves the current skill exercise a level at once.
     func follow(_ request: PlanRequest, requests: PlanRequests) {
         self.requests = requests
         rebuildPlan()
@@ -166,15 +149,12 @@ final class LessonSession {
         }
     }
 
-    /// Where an adjustment leads from here: the same or a neighbouring exercise, the lesson's next
-    /// step as the plan now has it, or nil at the end of the lesson.
     func destination(of adjustment: Adjustment) -> Exercise? {
         if let next = plan.apply(adjustment, to: exercise) { return next }
         let following = stepIndex + 1
         return following < lesson.steps.count ? plan.exercise(for: lesson.steps[following]) : nil
     }
 
-    /// Follows the review's choice.
     func follow(_ adjustment: Adjustment) {
         if let next = plan.apply(adjustment, to: exercise) {
             if next.id != exercise.id { tries = 0 }
@@ -189,7 +169,6 @@ final class LessonSession {
         phase = .explain
     }
 
-    /// The choices offered after a review: the coach's own first, then the sensible others.
     var choices: [Adjustment] {
         guard let review else { return [] }
         var options = [review.adjustment]

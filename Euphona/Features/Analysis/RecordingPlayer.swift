@@ -3,19 +3,15 @@ import Observation
 import EuphonaKit
 import SwiftUI
 
-/// Plays one recording. While it plays, `position` follows the player; views that show it redraw
-/// with the display (`TimelineView`), so nothing polls.
 @MainActor @Observable
 final class RecordingPlayback: NSObject, AVAudioPlayerDelegate {
     private(set) var isPlaying = false
     let duration: Double
     @ObservationIgnored private let player: AVAudioPlayer?
-    /// The position while paused.
     private var resting: Double = 0
 
     init(data: Data?, duration: Double) {
         player = data.flatMap { try? AVAudioPlayer(data: $0) }
-        // The result's window times refer to the analyzed input, so the timeline uses its length.
         self.duration = duration
         super.init()
         player?.delegate = self
@@ -66,8 +62,6 @@ final class RecordingPlayback: NSObject, AVAudioPlayerDelegate {
     }
 }
 
-/// The whole recording at a glance: waveform bars colored by each speech segment's score, the smoothed
-/// pitch over them, and a playhead with the local metrics. Drag to scrub.
 struct RecordingTimeline: View {
     @Environment(\.theme) private var theme
     var waveform: [Float]

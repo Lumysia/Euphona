@@ -1,8 +1,6 @@
 import EuphonaKit
 import SwiftUI
 
-/// The result's hero: the voice orb shows how the voice reads while the score counts up to a
-/// rising chime (`ResultChime`).
 struct ScoreHero: View {
     @Environment(\.theme) private var theme
     static let duration = 0.9
@@ -11,13 +9,9 @@ struct ScoreHero: View {
 
     var score: Double
     var previousScore: Double?
-    /// `EuphonaResult.voiceBalance`.
     var balance: Double
-    /// Count up from the previous score with sound; false shows the score at once.
     var animate: Bool
-    /// The orb's size on iPhone; larger windows scale it by `orbScale`.
     var baseOrbSize: CGFloat = 220
-    /// Called when the count-up ends (or is cut off), so the owner can keep a recreated hero from replaying it.
     var onReveal: () -> Void = {}
 
     @State private var shown: Double?
@@ -61,8 +55,6 @@ struct ScoreHero: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Counts the score up frame by frame while the chime climbs one scale step at a time from the
-    /// previous score's note to this one's (falling if the score fell), then lands on it.
     private func run(to target: Double) async {
         let start = animate ? min(max(previousScore ?? 0, 0), 100) : target
         shown = start
@@ -71,7 +63,6 @@ struct ScoreHero: View {
         do { try await Task.sleep(for: .seconds(Self.delay)) } catch { return }
         let first = ResultChime.step(start), last = ResultChime.step(target)
         let notes = abs(last - first) + 1
-        // Notes spread over the count-up, slowing toward the end like the number.
         let noteTimes = (0..<notes).map { index in
             notes == 1 ? 0 : Self.duration * 0.85 * Self.curve.inverse.value(at: Double(index) / Double(notes - 1))
         }

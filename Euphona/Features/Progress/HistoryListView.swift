@@ -2,8 +2,6 @@ import EuphonaKit
 import SwiftData
 import SwiftUI
 
-/// Every analysis: pinned first, then by day, newest first. Swipe or open the context menu to pin,
-/// share or delete; the toolbar shares the whole list as an image or a PDF.
 struct HistoryListView: View {
     @Query(sort: \AnalysisRecord.date, order: .reverse) private var records: [AnalysisRecord]
 

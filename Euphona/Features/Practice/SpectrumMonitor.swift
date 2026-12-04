@@ -3,7 +3,6 @@ import Foundation
 import Observation
 import EuphonaKit
 
-/// Live spectrum: microphone → spectrum → 256 log bands per frame, with rewind.
 @MainActor @Observable
 final class SpectrumMonitor {
     static let windowSeconds = 5.0
@@ -12,10 +11,8 @@ final class SpectrumMonitor {
     enum State { case idle, preparing, running, paused }
 
     private(set) var state: State = .idle
-    /// The visible window as an image, newest on the right.
     private(set) var image: CGImage?
     private(set) var hasSignal = false
-    /// The strongest frequency in the newest frame, when anything is louder than the floor.
     private(set) var peakHz: Double?
     private(set) var failure: CaptureFailure?
     let replay = ReplayController(windowSeconds: windowSeconds)
@@ -99,7 +96,6 @@ final class SpectrumMonitor {
         state = .idle
     }
 
-    /// Paints the 5 s window ending at the newest frame, or at the replay window's end.
     private func render() {
         let width = Int(Self.windowSeconds * frameRate)
         let height = SpectrumBands.count

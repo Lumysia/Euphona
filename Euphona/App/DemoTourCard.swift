@@ -2,8 +2,6 @@
 import SwiftUI
 
 #if os(iOS)
-/// What the person holding the device sees before and after a take: they start it themselves, and nothing
-/// outside the app explains it. Debug only, so not localized.
 struct DemoTourCard: View {
     private let tour = DemoTour.shared
 

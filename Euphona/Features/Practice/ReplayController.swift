@@ -2,9 +2,6 @@
 import Observation
 import EuphonaKit
 
-/// Keeps the last 30 s of live audio and replays it a window at a time:
-/// each rewind steps one window further back, playback runs forward to where live capture stopped,
-/// the visible window pages along, and live capture resumes at the end.
 @MainActor @Observable
 final class ReplayController {
     static let historySeconds = 30.0
@@ -15,7 +12,6 @@ final class ReplayController {
     private(set) var playhead: Double?
     private(set) var windowStart: Double?
     private(set) var tail: Double?
-    /// Set briefly when the oldest audio is reached.
     private(set) var reachedLastPage = false
 
     @ObservationIgnored private var ring: [Float]
@@ -52,7 +48,6 @@ final class ReplayController {
         totalSamples += samples.count
     }
 
-    /// Steps one window back and plays from there. Returns the seconds behind live.
     @discardableResult
     func rewind(onFinished: @escaping @MainActor () -> Void) -> Double {
         let end = tail ?? liveEnd
@@ -118,7 +113,6 @@ final class ReplayController {
         let first = max(Int(start * Self.sampleRate), totalSamples - ring.count)
         let last = min(Int(end * Self.sampleRate), totalSamples)
         guard last > first else { return [] }
-        // Sample n lives at n % capacity, because writing started at index 0.
         return (first..<last).map { ring[$0 % ring.count] }
     }
 

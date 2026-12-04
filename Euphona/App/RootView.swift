@@ -26,7 +26,6 @@ enum AppTab: String, CaseIterable, Hashable {
     var label: some View { Label { Text(title) } icon: { Image(systemName: symbol) } }
 }
 
-/// What the menu bar (Mac, and iPad with a keyboard) can do in the focused window.
 struct SceneActions {
     var tab: AppTab
     var selectTab: (AppTab) -> Void
@@ -38,11 +37,8 @@ extension FocusedValues {
 }
 
 extension EnvironmentValues {
-    /// Opens the full-screen voice analysis from anywhere.
     @Entry var startAnalysis: () -> Void = {}
-    /// Opens Settings from anywhere.
     @Entry var showSettings: () -> Void = {}
-    /// Switches to the Coach tab, closing the analysis; nil where the tabs are not reachable.
     @Entry var openCoach: OpenCoachAction?
 }
 
@@ -82,7 +78,6 @@ struct RootView: View {
             .environment(\.orbScale, orbScale)
     }
 
-    /// A sheet on iPhone and iPad; the Settings window on Mac.
     private func showSettings() {
         #if os(macOS)
         openSettings()
@@ -91,7 +86,6 @@ struct RootView: View {
         #endif
     }
 
-    /// Full screen on iPhone and iPad; its own window on Mac.
     private func startAnalysis() {
         #if os(macOS)
         openWindow(id: AnalysisView.windowID)
@@ -109,7 +103,6 @@ struct RootView: View {
             .task {
                 let store = HistoryStore(context: modelContext)
                 try? store.recordOpenedDay()
-                // Stored scores follow the current scoring rules.
                 errors.attempt(.errorChangeFailed) { try store.rescoreAnalyses() }
                 #if DEBUG
                 await DemoData.seedIfRequested(context: modelContext, engine: engine, settings: settings)
@@ -133,7 +126,6 @@ struct RootView: View {
                 }, context: modelContext))
                 #endif
             }
-            // Its own task: it can take a minute and must not hold up the rest of launch.
             .task(priority: .utility) { await Reanalysis.run(context: modelContext, engine: engine, settings: settings.analyzer) }
             #if os(iOS)
             .fullScreenCover(isPresented: $analyzing) { AnalysisView().zoomDestination("analyze", in: zoom) }
@@ -146,7 +138,6 @@ struct RootView: View {
             #elseif DEBUG
             .sheet(item: $demoScreen) { $0.view.frame(minWidth: 600, minHeight: 760) }
             #endif
-            // The sheet closes itself once onboarding is complete; it cannot be swiped away.
             .sheet(isPresented: Binding(get: { !settings.hasCompletedOnboarding }, set: { _ in })) { OnboardingView() }
             .errorAlerts(errors, isActive: !analyzing && !showsSettings && settings.hasCompletedOnboarding)
     }
@@ -166,7 +157,6 @@ struct RootView: View {
     }
 }
 
-/// The global primary action above the tab bar.
 private struct AnalyzeAccessory: View {
     @Environment(\.tabViewBottomAccessoryPlacement) private var placement
     var action: () -> Void
@@ -189,7 +179,6 @@ private struct AnalyzeAccessory: View {
     }
 }
 
-/// Toolbar items every tab's root shares: settings, and on Mac the primary analyze action.
 struct RootToolbar: ToolbarContent {
     @Environment(\.showSettings) private var showSettings
     @Environment(\.startAnalysis) private var startAnalysis

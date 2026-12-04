@@ -1,5 +1,3 @@
-"""The timbre head, with its input normalization inside, so the exported ONNX takes raw embeddings."""
-
 import torch
 from torch import nn
 
@@ -7,7 +5,6 @@ EMBEDDING_DIMS = 192
 
 
 class Timbre(nn.Module):
-    """One window's raw ECAPA embedding -> probability on the timbre scale (0 masculine, 1 feminine)."""
 
     def __init__(self, hidden: int = 64, dropout: float = 0.2) -> None:
         super().__init__()
